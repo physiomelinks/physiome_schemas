@@ -218,7 +218,7 @@
               },
               {
                 "type": "string",
-                "description": "\"constant\" (a parameter written <instance>/<variable> in the parameters file), \"global_constant\" (a parameter shared by every instance, under \"global\"), \"boundary_condition\" (a parameter written <instance>/<variable> that a connection can replace), or \"variable\" (computed by the model, not a parameter)",
+                "description": "\"constant\" (a parameter written <instance>/<variable> in the parameters file), \"global_constant\" (a parameter shared by every instance, under \"global\"), \"boundary_condition\" (a parameter written <instance>/<variable> that a connection can replace: connected, it needs no value; unconnected, its value is the model's parameters file's or else the module's default parameterisation's. A default is recommended but optional: with neither, the user is asked for a value), or \"variable\" (computed by the model, not a parameter)",
                 "enum": [
                   "constant",
                   "global_constant",
