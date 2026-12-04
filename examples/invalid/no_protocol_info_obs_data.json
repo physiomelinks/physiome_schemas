@@ -1,0 +1,15 @@
+{
+  "data_items": [
+    {
+      "data_item_name": "mean flow aortic root",
+      "data_type": "constant",
+      "operation": "mean",
+      "operands": [
+        "aortic_root/v"
+      ],
+      "unit": "m3_per_s",
+      "value": 0.000107,
+      "std": 1.07e-05
+    }
+  ]
+}
