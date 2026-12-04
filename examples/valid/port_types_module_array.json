@@ -1,0 +1,48 @@
+[
+  {
+    "name": "heart",
+    "module_type": "heart",
+    "module_subtype": "simple",
+    "inp_instances": [
+      {
+        "name": "venous_svc",
+        "port_types": [
+          "vessel_port"
+        ]
+      }
+    ],
+    "out_instances": [
+      {
+        "name": "aortic_root",
+        "port_types": [
+          "vessel_port"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "aortic_root",
+    "module_type": "vessel",
+    "module_subtype": "BV_simple",
+    "inp_instances": [
+      "heart"
+    ],
+    "out_instances": "venous_svc"
+  },
+  {
+    "name": "venous_svc",
+    "module_type": "vessel",
+    "module_subtype": "BV_simple",
+    "inp_instances": [
+      "aortic_root"
+    ],
+    "out_instances": [
+      {
+        "name": "heart",
+        "port_types": [
+          "vessel_port"
+        ]
+      }
+    ]
+  }
+]
