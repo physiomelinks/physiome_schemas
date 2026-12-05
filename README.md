@@ -10,6 +10,8 @@ definitions of their files live here, apart from any one tool or library.
 | [`schemas/module_config.schema.json`](schemas/module_config.schema.json) | `*_modules_config.json`: a module's components and supermodules, with their ports and variables |
 | [`schemas/module_array.schema.json`](schemas/module_array.schema.json) | `<prefix>_module_array.json`: a model's module instances and how they connect |
 | [`schemas/parameters.schema.json`](schemas/parameters.schema.json) | `<prefix>_parameters.json` (a model's values) and `parameterisations/<name>/<name>_parameters.json` (a module version's) |
+| [`schemas/provenance_graph.schema.json`](schemas/provenance_graph.schema.json) | `provenance_graph.json`, written by a calibration workflow run: how each of its values was set |
+| [`schemas/progress.schema.json`](schemas/progress.schema.json) | `progress.json`, written while a Sobol run, an emulator training or a profile likelihood runs |
 
 Used by [libcuflynx](https://github.com/physiomelinks/circulatory_autogen) (circulatory_autogen),
 [CUFLynx](https://github.com/physiomelinks/CUFLynx), [PhLynx](https://github.com/physiomelinks/phlynx)
@@ -54,10 +56,11 @@ pytest tests
 
 `tests/test_schemas.py` checks that every schema is a valid draft 2020-12 schema, that every
 file in `examples/valid` passes its schema and every file in `examples/invalid` fails it. An
-example's schema follows from its name: `*_modules_config.json`, `*_module_array.json` or
-`*_parameters.json`. The valid examples are files from physiome-modules (the
-`heart/vp_wCont_mitral` module config and default parameterisation, and the 3compartment
-system model's module array).
+example's schema follows from its name: `*_modules_config.json`, `*_module_array.json`,
+`*_parameters.json`, `*_provenance_graph.json` or `*_progress.json`. The valid examples are files
+from physiome-modules (the `heart/vp_wCont_mitral` module config and default parameterisation,
+and the 3compartment system model's module array) and files libcuflynx wrote (a provenance graph
+and a progress file).
 
 ## Licence
 
