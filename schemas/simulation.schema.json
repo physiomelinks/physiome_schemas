@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/physiomelinks/physiome_schemas/schemas/simulation.schema.json",
+  "title": "OpenCOR simulation UI (simulation.json in an OMEX archive)",
+  "description": "The simulation.json member of an OMEX archive: the inputs (sliders and menus), outputs, plots and external data that OpenCOR's Interactive view shows beside the archive's SED-ML. The format is OpenCOR's (its UI JSON). This schema is a draft 2020-12 copy of the one OpenCOR's webapp checks with (validateUiJson in src/renderer/src/libopencor/locUiJsonApi.ts, opencor/webapp b3c4ca83). Written by PhLynx (src/services/export/simulation.js, buildSimulationJson). Read by libcuflynx (parsers/OMEXParsers.py: the model's output names, the external data as experimental traces, the inputs as calibration ranges) and CUFLynx. OpenCOR drops an optional value that is null or an empty string before it checks, so those are accepted here; a required string must not be empty. What OpenCOR checks in code, beyond this schema: input, data and external data ids are unique (across data and external data too); a scalar input has minimumValue < maximumValue, defaultValue within them, and stepValue in (0, range] dividing the range; a discrete input's defaultValue is one of its possible values, which are unique; a data name, parameter name and external data name exist in the model or file; xValue, yValue, voiExpression and a parameter value are valid expressions of the ids; and every data series has as many values as voiValues.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["input", "output", "parameters"],
+  "properties": {
+    "input": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/input"},
+      "description": "The simulation inputs: a scalar input (a slider) or, with possibleValues, a discrete one (a menu)."
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "plots"],
+      "properties": {
+        "data": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/dataEntry"},
+          "description": "The simulation data: model variables, each given an id that plots and expressions use."
+        },
+        "externalData": {
+          "anyOf": [
+            {"type": "array", "items": {"$ref": "#/$defs/externalData"}},
+            {"type": "null"}
+          ],
+          "description": "Measured data shown with the simulation, one entry per data file. libcuflynx reads its series as experimental traces against the model variables of the same name. Optional."
+        },
+        "plots": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/plot"},
+          "description": "The plots, each with one trace and optional additional ones."
+        }
+      }
+    },
+    "parameters": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/parameter"},
+      "description": "The model parameters the inputs set."
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "An identifier used in expressions (xValue, yValue, a parameter's value)."
+    },
+    "optionalString": {
+      "type": ["string", "null"],
+      "description": "Optional; null or an empty string is the same as no value."
+    },
+    "input": {
+      "description": "A discrete input when it has possibleValues, a scalar input otherwise (as OpenCOR decides which to check it as).",
+      "if": {"type": "object", "required": ["possibleValues"]},
+      "then": {"$ref": "#/$defs/discreteInput"},
+      "else": {"$ref": "#/$defs/scalarInput"}
+    },
+    "discreteInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["defaultValue", "id", "name", "possibleValues"],
+      "properties": {
+        "defaultValue": {"type": "number", "description": "One of the possible values."},
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string", "minLength": 1, "description": "The label shown."},
+        "possibleValues": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "value"],
+            "properties": {
+              "name": {"type": "string", "minLength": 1},
+              "value": {"type": "number"}
+            }
+          }
+        },
+        "visible": {"$ref": "#/$defs/optionalString", "description": "An expression of other input ids; the input is shown while it is true."}
+      }
+    },
+    "scalarInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["defaultValue", "id", "maximumValue", "minimumValue", "name"],
+      "properties": {
+        "defaultValue": {"type": "number"},
+        "id": {"$ref": "#/$defs/id"},
+        "maximumValue": {"type": "number"},
+        "minimumValue": {"type": "number"},
+        "name": {"type": "string", "minLength": 1, "description": "The label shown."},
+        "stepValue": {"type": ["number", "null"], "description": "The slider's step, dividing the range. Default: 1 (OpenCOR then needs a whole-number range). PhLynx writes a thirtieth of the range."},
+        "visible": {"$ref": "#/$defs/optionalString", "description": "An expression of other input ids; the input is shown while it is true."}
+      }
+    },
+    "dataEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string", "minLength": 1, "description": "Simulation data: the model variable, component/variable (e.g. main/x). External data: the name of one of its data series."}
+      }
+    },
+    "externalData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "dataSeries", "voiValues"],
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/dataEntry"},
+          "description": "An id for each data series used in expressions; name is the series' name."
+        },
+        "dataSeries": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "values"],
+            "properties": {
+              "name": {"type": "string", "minLength": 1},
+              "values": {"type": "array", "minItems": 1, "items": {"type": "number"}, "description": "One value per voiValues entry."}
+            }
+          }
+        },
+        "description": {"$ref": "#/$defs/optionalString", "description": "Free text about the data file."},
+        "voiExpression": {"$ref": "#/$defs/optionalString", "description": "An expression giving the data's time in the model's time units."},
+        "voiValues": {"type": "array", "minItems": 1, "items": {"type": "number"}, "description": "The times of the values."}
+      }
+    },
+    "trace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["xValue", "yValue"],
+      "properties": {
+        "xValue": {"type": "string", "minLength": 1, "description": "An expression of data and external data ids."},
+        "yValue": {"type": "string", "minLength": 1, "description": "An expression of data and external data ids."},
+        "name": {"$ref": "#/$defs/optionalString", "description": "The trace's legend name."}
+      }
+    },
+    "plot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["xValue", "yValue"],
+      "properties": {
+        "xValue": {"type": "string", "minLength": 1, "description": "An expression of data and external data ids."},
+        "yValue": {"type": "string", "minLength": 1, "description": "An expression of data and external data ids."},
+        "name": {"$ref": "#/$defs/optionalString", "description": "The first trace's legend name."},
+        "xAxisTitle": {"$ref": "#/$defs/optionalString"},
+        "yAxisTitle": {"$ref": "#/$defs/optionalString", "description": "libcuflynx reads a unit in brackets at its end as the unit of the plotted data."},
+        "additionalTraces": {
+          "anyOf": [
+            {"type": "array", "items": {"$ref": "#/$defs/trace"}},
+            {"type": "null"}
+          ],
+          "description": "More traces on the same axes. libcuflynx scores the first one's yValue (external data) against the plot's yValue (model data)."
+        }
+      }
+    },
+    "parameter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "value"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1, "description": "The model parameter, component/variable, as editable in the model."},
+        "value": {"type": "string", "minLength": 1, "description": "An expression of input ids giving its value (often one input id)."}
+      }
+    }
+  }
+}

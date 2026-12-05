@@ -1,0 +1,438 @@
+{
+ "workflow_name": "every_kind",
+ "workflow_file": "/path/to/study/wf/calibration_workflow.json",
+ "workflow_sha256": "743762302faa2e48288334088922bd1eec32a8590051cf0c908bc9b6e2ae5f72",
+ "target": {
+  "module_type": "chain",
+  "version": "v1",
+  "parameterisation": "screened"
+ },
+ "order": [
+  "fit_a",
+  "screen",
+  "reduce",
+  "emulate",
+  "fit",
+  "again",
+  "ia",
+  "uq",
+  "by_hand",
+  "both",
+  "sweep_k",
+  "once",
+  "fig"
+ ],
+ "complete": true,
+ "finished": "2026-12-06T12:51:57",
+ "libcuflynx_version": "0.4.1",
+ "libcuflynx_git": {
+  "commit": "41dd79fee3d8bb3efdc2f5eb86d905314838412b",
+  "dirty": false
+ },
+ "project_git": {
+  "commit": null,
+  "dirty": null
+ },
+ "libcellml_version": "0.7.2",
+ "module_library_dirs": [
+  "/path/to/study/library/modules"
+ ],
+ "steps": {
+  "fit_a": {
+   "status": "running",
+   "model": {
+    "module_type": "lin_a",
+    "version": "v1",
+    "parameterisation": "fit_a"
+   },
+   "place": "A",
+   "started": "2026-12-06T12:51:11",
+   "finished": "2026-12-06T12:51:24",
+   "best_cost": 2.5297141036382244e-15,
+   "inputs": {
+    "obs_data": {
+     "path": "/path/to/study/wf/data/fit_a_obs_data.json",
+     "sha256": "bb5ec5e42f5707d2cda18a614eddff20902bcda452d182247b52e7f0632f91fc"
+    },
+    "params_for_id": {
+     "path": "/path/to/study/wf/data/fit_a_params_for_id.json",
+     "sha256": "00b4eca407ba26b64aff1569b3769e115602e503fa8b188d718101139bab6c36"
+    },
+    "parameters": {
+     "path": "/path/to/study/library/modules/lin_a/versions/v1/parameterisations/fit_a/fit_a_parameters.json",
+     "sha256": "68d174187e8415a4d77ba47bc4e4b05df46313197abc690dc8c1b0cedbb03931"
+    },
+    "settings": {
+     "path": "/path/to/study/wf/calibration_workflow.json",
+     "sha256": "8fa63d161121f57e8fc86a90f4dcfb818622ed518129e94a11c07d8958eda46a"
+    },
+    "module_library": {
+     "path": "/path/to/study/library/modules",
+     "sha256": "447ae1a59be1eb8291f7388d0693bc37c26d903e87b699c15f821cd972d6c618"
+    }
+   },
+   "result": "fit_a/step_result.json"
+  },
+  "screen": {
+   "status": "done",
+   "model": {
+    "module_type": "chain",
+    "version": "v1",
+    "parameterisation": "screened"
+   },
+   "place": "",
+   "started": "2026-12-06T12:51:24",
+   "finished": "2026-12-06T12:51:36",
+   "best_cost": null,
+   "inputs": {
+    "obs_data": {
+     "path": "/path/to/study/library/modules/chain/versions/v1/parameterisations/screened/screened_obs_data.json",
+     "sha256": "a5d179a02663f65447d8b0feb7b0f55cbea38c103187f8bdef2d09231ecc535d"
+    },
+    "params_for_id": {
+     "path": "/path/to/study/library/modules/chain/versions/v1/parameterisations/screened/screened_params_for_id.json",
+     "sha256": "fb0a34f7f19f9c52e24e0e1237431936f570494bb9f1c26377b66cf972a5f25f"
+    },
+    "parameters": {
+     "path": "/path/to/study/library/modules/chain/versions/v1/parameterisations/screened/screened_parameters.json",
+     "sha256": "f443af96e5e80b98a023329db6143c0bc762721ea0627f1a7b486ecd74279d80"
+    },
+    "settings": {
+     "path": "/path/to/study/wf/calibration_workflow.json",
+     "sha256": "97da481e4ffc831e6a52655b14eb74c0ed1b16a8db42b579ca7641ef381a9a83"
+    },
+    "module_library": {
+     "path": "/path/to/study/library/modules",
+     "sha256": "447ae1a59be1eb8291f7388d0693bc37c26d903e87b699c15f821cd972d6c618"
+    }
+   },
+   "result": "screen/step_result.json"
+  },
+  "reduce": {
+   "status": "done",
+   "model": null,
+   "place": "",
+   "started": "2026-12-06T12:51:36",
+   "finished": "2026-12-06T12:51:36",
+   "best_cost": null,
+   "inputs": {
+    "settings": {
+     "path": "/path/to/study/wf/calibration_workflow.json",
+     "sha256": "bc6ace59bbda911a03c062521d8d9e8ea8e92c2532ce50749c3282fcc1c86bd0"
+    }
+   },
+   "result": "reduce/step_result.json"
+  },
+  "emulate": {
+   "status": "done",
+   "model": {
+    "module_type": "chain",
+    "version": "v1",
+    "parameterisation": "screened"
+   },
+   "place": "",
+   "started": "2026-12-06T12:51:36",
+   "finished": "2026-12-06T12:51:42",
+   "best_cost": null,
+   "inputs": {
+    "obs_data": {
+     "path": "/path/to/study/library/modules/chain/versions/v1/parameterisations/screened/screened_obs_data.json",
+     "sha256": "a5d179a02663f65447d8b0feb7b0f55cbea38c103187f8bdef2d09231ecc535d"
+    },
+    "params_for_id": {
+     "path": "/path/to/study/run/reduce/reduce_params_for_id.json",
+     "sha256": "2bc9fc6a52ecb3da8040581f6f6964b56fe552b9a914826f8913e8bfb7781be8"
+    },
+    "parameters": {
+     "path": "/path/to/study/library/modules/chain/versions/v1/parameterisations/screened/screened_parameters.json",
+     "sha256": "f443af96e5e80b98a023329db6143c0bc762721ea0627f1a7b486ecd74279d80"
+    },
+    "settings": {
+     "path": "/path/to/study/wf/calibration_workflow.json",
+     "sha256": "ce65e60d201130a1a5b10af99e316d9397e6ccbd58c1c03aa391673d75b5cacb"
+    },
+    "module_library": {
+     "path": "/path/to/study/library/modules",
+     "sha256": "447ae1a59be1eb8291f7388d0693bc37c26d903e87b699c15f821cd972d6c618"
+    }
+   },
+   "result": "emulate/step_result.json"
+  },
+  "fit": {
+   "status": "done",
+   "model": {
+    "module_type": "chain",
+    "version": "v1",
+    "parameterisation": "screened"
+   },
+   "place": "",
+   "started": "2026-12-06T12:51:42",
+   "finished": "2026-12-06T12:51:45",
+   "best_cost": 6.293451554160159e-16,
+   "inputs": {
+    "obs_data": {
+     "path": "/path/to/study/library/modules/chain/versions/v1/parameterisations/screened/screened_obs_data.json",
+     "sha256": "a5d179a02663f65447d8b0feb7b0f55cbea38c103187f8bdef2d09231ecc535d"
+    },
+    "params_for_id": {
+     "path": "/path/to/study/run/reduce/reduce_params_for_id.json",
+     "sha256": "2bc9fc6a52ecb3da8040581f6f6964b56fe552b9a914826f8913e8bfb7781be8"
+    },
+    "parameters": {
+     "path": "/path/to/study/library/modules/chain/versions/v1/parameterisations/screened/screened_parameters.json",
+     "sha256": "f443af96e5e80b98a023329db6143c0bc762721ea0627f1a7b486ecd74279d80"
+    },
+    "settings": {
+     "path": "/path/to/study/wf/calibration_workflow.json",
+     "sha256": "2fbba96d33dd9d2d729b2a0cefe8d4ccf77939ac965f55d71998ee4b7b08a90f"
+    },
+    "module_library": {
+     "path": "/path/to/study/library/modules",
+     "sha256": "447ae1a59be1eb8291f7388d0693bc37c26d903e87b699c15f821cd972d6c618"
+    }
+   },
+   "result": "fit/step_result.json"
+  },
+  "again": {
+   "status": "done",
+   "model": {
+    "module_type": "lin_a",
+    "version": "v1",
+    "parameterisation": "fit_a"
+   },
+   "place": "A",
+   "started": "2026-12-06T12:51:45",
+   "finished": "2026-12-06T12:51:50",
+   "best_cost": 2.5297141036382244e-15,
+   "inputs": {
+    "obs_data": {
+     "path": "/path/to/study/wf/data/fit_a_obs_data.json",
+     "sha256": "bb5ec5e42f5707d2cda18a614eddff20902bcda452d182247b52e7f0632f91fc"
+    },
+    "params_for_id": {
+     "path": "/path/to/study/wf/data/fit_a_params_for_id.json",
+     "sha256": "00b4eca407ba26b64aff1569b3769e115602e503fa8b188d718101139bab6c36"
+    },
+    "parameters": {
+     "path": "/path/to/study/library/modules/lin_a/versions/v1/parameterisations/fit_a/fit_a_parameters.json",
+     "sha256": "68d174187e8415a4d77ba47bc4e4b05df46313197abc690dc8c1b0cedbb03931"
+    },
+    "settings": {
+     "path": "/path/to/study/wf/calibration_workflow.json",
+     "sha256": "8fa63d161121f57e8fc86a90f4dcfb818622ed518129e94a11c07d8958eda46a"
+    },
+    "module_library": {
+     "path": "/path/to/study/library/modules",
+     "sha256": "447ae1a59be1eb8291f7388d0693bc37c26d903e87b699c15f821cd972d6c618"
+    }
+   },
+   "result": "again/step_result.json"
+  },
+  "ia": {
+   "status": "done",
+   "model": {
+    "module_type": "chain",
+    "version": "v1",
+    "parameterisation": "screened"
+   },
+   "place": "",
+   "started": "2026-12-06T12:51:50",
+   "finished": "2026-12-06T12:51:51",
+   "best_cost": null,
+   "inputs": {
+    "obs_data": {
+     "path": "/path/to/study/library/modules/chain/versions/v1/parameterisations/screened/screened_obs_data.json",
+     "sha256": "a5d179a02663f65447d8b0feb7b0f55cbea38c103187f8bdef2d09231ecc535d"
+    },
+    "params_for_id": {
+     "path": "/path/to/study/library/modules/chain/versions/v1/parameterisations/rest/rest_params_for_id.json",
+     "sha256": "2bc9fc6a52ecb3da8040581f6f6964b56fe552b9a914826f8913e8bfb7781be8"
+    },
+    "parameters": {
+     "path": "/path/to/study/library/modules/chain/versions/v1/parameterisations/screened/screened_parameters.json",
+     "sha256": "f443af96e5e80b98a023329db6143c0bc762721ea0627f1a7b486ecd74279d80"
+    },
+    "settings": {
+     "path": "/path/to/study/wf/calibration_workflow.json",
+     "sha256": "22c4da35b74ad981502941e95e5f4b14e067514d40ef62d624fd7aa116777409"
+    },
+    "module_library": {
+     "path": "/path/to/study/library/modules",
+     "sha256": "447ae1a59be1eb8291f7388d0693bc37c26d903e87b699c15f821cd972d6c618"
+    }
+   },
+   "result": "ia/step_result.json"
+  },
+  "uq": {
+   "status": "done",
+   "model": {
+    "module_type": "chain",
+    "version": "v1",
+    "parameterisation": "screened"
+   },
+   "place": "",
+   "started": "2026-12-06T12:51:51",
+   "finished": "2026-12-06T12:51:53",
+   "best_cost": null,
+   "inputs": {
+    "obs_data": {
+     "path": "/path/to/study/library/modules/chain/versions/v1/parameterisations/screened/screened_obs_data.json",
+     "sha256": "a5d179a02663f65447d8b0feb7b0f55cbea38c103187f8bdef2d09231ecc535d"
+    },
+    "params_for_id": {
+     "path": "/path/to/study/library/modules/chain/versions/v1/parameterisations/rest/rest_params_for_id.json",
+     "sha256": "2bc9fc6a52ecb3da8040581f6f6964b56fe552b9a914826f8913e8bfb7781be8"
+    },
+    "parameters": {
+     "path": "/path/to/study/library/modules/chain/versions/v1/parameterisations/screened/screened_parameters.json",
+     "sha256": "f443af96e5e80b98a023329db6143c0bc762721ea0627f1a7b486ecd74279d80"
+    },
+    "settings": {
+     "path": "/path/to/study/wf/calibration_workflow.json",
+     "sha256": "e20b30c0685334646a64589b5bb9495cb3fd73df39d642fdc44bf4bbb5e6e9e5"
+    },
+    "module_library": {
+     "path": "/path/to/study/library/modules",
+     "sha256": "447ae1a59be1eb8291f7388d0693bc37c26d903e87b699c15f821cd972d6c618"
+    }
+   },
+   "result": "uq/step_result.json"
+  },
+  "by_hand": {
+   "status": "done",
+   "model": null,
+   "place": "",
+   "started": "2026-12-06T12:51:53",
+   "finished": "2026-12-06T12:51:54",
+   "best_cost": null,
+   "inputs": {
+    "settings": {
+     "path": "/path/to/study/wf/calibration_workflow.json",
+     "sha256": "e847c5a02b537d75f4dddecc2c7889788a308ef57fd5a277ceb65d26d217c338"
+    }
+   },
+   "result": "by_hand/step_result.json"
+  },
+  "both": {
+   "status": "done",
+   "model": null,
+   "place": "",
+   "started": "2026-12-06T12:51:54",
+   "finished": "2026-12-06T12:51:54",
+   "best_cost": null,
+   "inputs": {
+    "settings": {
+     "path": "/path/to/study/wf/calibration_workflow.json",
+     "sha256": "f5ba12bbc0290bca2fa004a6648f3599e210eaf2625e16f610d90f2f6f36e07f"
+    }
+   },
+   "result": "both/step_result.json"
+  },
+  "sweep_k": {
+   "status": "done",
+   "model": {
+    "module_type": "chain",
+    "version": "v1",
+    "parameterisation": "screened"
+   },
+   "place": "",
+   "started": "2026-12-06T12:51:54",
+   "finished": "2026-12-06T12:51:55",
+   "best_cost": null,
+   "inputs": {
+    "parameters": {
+     "path": "/path/to/study/library/modules/chain/versions/v1/parameterisations/screened/screened_parameters.json",
+     "sha256": "f443af96e5e80b98a023329db6143c0bc762721ea0627f1a7b486ecd74279d80"
+    },
+    "settings": {
+     "path": "/path/to/study/wf/calibration_workflow.json",
+     "sha256": "6947fcb9f828e5b06d4e2802bafdb323688875c53c989af49e4de0e84b038501"
+    },
+    "module_library": {
+     "path": "/path/to/study/library/modules",
+     "sha256": "447ae1a59be1eb8291f7388d0693bc37c26d903e87b699c15f821cd972d6c618"
+    }
+   },
+   "result": "sweep_k/step_result.json"
+  },
+  "once": {
+   "status": "done",
+   "model": {
+    "module_type": "chain",
+    "version": "v1",
+    "parameterisation": "screened"
+   },
+   "place": "",
+   "started": "2026-12-06T12:51:55",
+   "finished": "2026-12-06T12:51:57",
+   "best_cost": null,
+   "inputs": {
+    "parameters": {
+     "path": "/path/to/study/library/modules/chain/versions/v1/parameterisations/screened/screened_parameters.json",
+     "sha256": "f443af96e5e80b98a023329db6143c0bc762721ea0627f1a7b486ecd74279d80"
+    },
+    "settings": {
+     "path": "/path/to/study/wf/calibration_workflow.json",
+     "sha256": "af9a3986d3dcea80c99e8000fdeb36df5a4f369efe041946429d1cf68b3a1ecf"
+    },
+    "module_library": {
+     "path": "/path/to/study/library/modules",
+     "sha256": "447ae1a59be1eb8291f7388d0693bc37c26d903e87b699c15f821cd972d6c618"
+    }
+   },
+   "result": "once/step_result.json"
+  },
+  "fig": {
+   "status": "done",
+   "model": null,
+   "place": "",
+   "started": "2026-12-06T12:51:57",
+   "finished": "2026-12-06T12:51:57",
+   "best_cost": null,
+   "inputs": {
+    "settings": {
+     "path": "/path/to/study/wf/calibration_workflow.json",
+     "sha256": "9761066ac5dac2bef8e718da9ac66d5a832866b2fc1eace68f598d0ca98ee288"
+    },
+    "script": {
+     "path": "/path/to/study/figs/draw.py",
+     "sha256": "2684b257ec0ad4e1bc36c5a6a8d8ed11ad8babe349100affabfbbcf4d4d04d55"
+    }
+   },
+   "result": "fig/step_result.json"
+  }
+ },
+ "merged_parameters": [
+  {
+   "model_name": "k_mod__C",
+   "host_name": "mod__C/k",
+   "parameterisation_name": "C/k",
+   "value": 1.0,
+   "units": "dimensionless",
+   "from_step": "by_hand",
+   "origin": "set_by_hand",
+   "reason": "the gain is one"
+  },
+  {
+   "model_name": "p_mod__A",
+   "host_name": "mod__A/p",
+   "parameterisation_name": "A/p",
+   "value": 2.000000000711297,
+   "units": "dimensionless",
+   "from_step": "both"
+  },
+  {
+   "model_name": "q_mod__C",
+   "host_name": "mod__C/q",
+   "parameterisation_name": "C/q",
+   "value": 2.999999998046393,
+   "units": "dimensionless",
+   "from_step": "fit"
+  }
+ ],
+ "target_model": {
+  "model_path": "/path/to/study/run/_target/model/generated_models/target/target.cellml",
+  "parameters_path": "/path/to/study/run/_target/model/generated_models/target/target_parameters.json"
+ },
+ "calibrated_parameters_file": null
+}

@@ -1,0 +1,459 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/physiomelinks/physiome_schemas/schemas/workflow_result.schema.json",
+  "title": "Calibration workflow run result (<output dir>/workflow_result.json)",
+  "description": "The summary of a calibration workflow run: the order, each step's state, the merged parameter set and what the run used. Written by the runner (calibration_workflow/runner.py _Run.merge) after the steps, every time the workflow is run (also for a run of part of it, then complete is false); read by load_workflow_run, run_target_parameters, the provenance graph and CUFLynx. All keys but calibrated_model_file are always written. The file has no schema_version. It is closed: the runner writes every key and a new key is a schema change. Unlike step_result.json no reader rebases its paths, so a moved run directory leaves workflow_file, module_library_dirs and target_model pointing at the old place.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "workflow_name",
+    "workflow_file",
+    "workflow_sha256",
+    "target",
+    "order",
+    "complete",
+    "finished",
+    "libcuflynx_version",
+    "libcuflynx_git",
+    "project_git",
+    "libcellml_version",
+    "module_library_dirs",
+    "steps",
+    "merged_parameters",
+    "target_model",
+    "calibrated_parameters_file"
+  ],
+  "properties": {
+    "workflow_name": {
+      "type": "string",
+      "description": "The workflow's name."
+    },
+    "workflow_file": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The workflow file the run was started from, absolute. null for a workflow given as a dict."
+    },
+    "workflow_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The digest of that file without its figure steps and whatever its key order (runner.py workflow_digest); null without a file. The provenance graph compares it with the file now."
+    },
+    "target": {
+      "description": "The target model all the steps merge into (as for a step's model).",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "module_type": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            },
+            "parameterisation": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "module_type",
+            "version",
+            "parameterisation"
+          ],
+          "description": "A library module parameterisation."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "module_array": {
+              "type": "string"
+            },
+            "parameters": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "module_array",
+            "parameters"
+          ],
+          "description": "A CA module array and its parameters file."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "select": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "select"
+          ],
+          "description": "Instances of the target module array, calibrated as they are in it."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "external_model_path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "external_model_path"
+          ],
+          "description": "An external Python model."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cellml_model_path": {
+              "type": "string"
+            },
+            "parameters": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "cellml_model_path"
+          ],
+          "description": "A CellML model file, with an optional parameters file over its constants."
+        }
+      ]
+    },
+    "order": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Every step's id in the order they run (a figure step last of the kinds that depend on it)."
+    },
+    "complete": {
+      "type": "boolean",
+      "description": "Whether every step has a done result. A run of one step (only) or an interrupted one is false."
+    },
+    "finished": {
+      "type": "string",
+      "description": "Local time the merge was written, ISO 8601 to the second."
+    },
+    "libcuflynx_version": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The installed libcuflynx version; null if it cannot be read."
+    },
+    "libcuflynx_git": {
+      "type": "object",
+      "properties": {
+        "commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dirty": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "commit",
+        "dirty"
+      ],
+      "additionalProperties": false,
+      "description": "The commit and whether tracked files changed (utilities/paths.py git_state). Both are null without a repository or without git."
+    },
+    "project_git": {
+      "type": "object",
+      "properties": {
+        "commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dirty": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "commit",
+        "dirty"
+      ],
+      "additionalProperties": false,
+      "description": "The same for the folder holding the workflow file: commit and dirty are null when it is not in a git repository."
+    },
+    "libcellml_version": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The libCellML version; null without it."
+    },
+    "module_library_dirs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The module library folders the run used, as resolved."
+    },
+    "steps": {
+      "type": "object",
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/step"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "description": "Every step of the workflow by id: its summary, or null when it has no result in the run directory (a run of part of the workflow)."
+    },
+    "merged_parameters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "model_name": {
+            "type": "string"
+          },
+          "host_name": {
+            "type": "string"
+          },
+          "parameterisation_name": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          },
+          "units": {
+            "type": "string"
+          },
+          "from_step": {
+            "type": "string"
+          },
+          "origin": {
+            "enum": [
+              "measured",
+              "inherited",
+              "set_by_hand",
+              "derived",
+              "calibrated"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "model_name",
+          "host_name",
+          "parameterisation_name",
+          "value",
+          "units",
+          "from_step"
+        ],
+        "description": "One value of the merged parameter set, in the target's names: the later step wins where several give one, a combine step's replaces its inputs', and a point set step or a sweep gives none."
+      },
+      "description": "The merged parameter set, sorted by model_name. [] when no step gives the target a value."
+    },
+    "target_model": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "model_path": {
+              "type": "string"
+            },
+            "parameters_path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "model_path",
+            "parameters_path"
+          ],
+          "additionalProperties": false,
+          "description": "The target generated with every merged value (folder _target/model)."
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The generated target, or null when no step gave a value or the run did not generate it. Written in run_calibration_workflow runs."
+    },
+    "calibrated_parameters_file": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The target parameterisation's <name>_calibrated_parameters.json, written only with write_calibrated on a complete run; otherwise null."
+    },
+    "calibrated_model_file": {
+      "type": "string",
+      "description": "Only with write_calibrated and a CellML target: the target CellML with the calibrated values."
+    }
+  },
+  "$defs": {
+    "step": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "const": "done"
+        },
+        "model": {
+          "description": "A step model or the target, as the workflow reader writes it back (spec.py as_dict): a library module (module_type, version, parameterisation), a module array (module_array, parameters), a selection of the target array (select), an external Python model (external_model_path) or a CellML model (cellml_model_path and optionally parameters). The files are absolute paths as the run resolved them.",
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "module_type": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                },
+                "parameterisation": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "module_type",
+                "version",
+                "parameterisation"
+              ],
+              "description": "A library module parameterisation."
+            },
+            {
+              "type": "object",
+              "properties": {
+                "module_array": {
+                  "type": "string"
+                },
+                "parameters": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "module_array",
+                "parameters"
+              ],
+              "description": "A CA module array and its parameters file."
+            },
+            {
+              "type": "object",
+              "properties": {
+                "select": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "select"
+              ],
+              "description": "Instances of the target module array, calibrated as they are in it."
+            },
+            {
+              "type": "object",
+              "properties": {
+                "external_model_path": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "external_model_path"
+              ],
+              "description": "An external Python model."
+            },
+            {
+              "type": "object",
+              "properties": {
+                "cellml_model_path": {
+                  "type": "string"
+                },
+                "parameters": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "cellml_model_path"
+              ],
+              "description": "A CellML model file, with an optional parameters file over its constants."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "place": {
+          "type": "string"
+        },
+        "started": {
+          "type": "string"
+        },
+        "finished": {
+          "type": "string"
+        },
+        "best_cost": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "The step's best_cost; null for a step kind without one."
+        },
+        "inputs": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/input"
+          }
+        },
+        "result": {
+          "type": "string",
+          "description": "The step's result file, relative to the run directory: \"<step id>/step_result.json\"."
+        }
+      },
+      "required": [
+        "status",
+        "model",
+        "place",
+        "started",
+        "finished",
+        "best_cost",
+        "inputs",
+        "result"
+      ],
+      "description": "One step's line in the run summary. The full record is the step_result.json named in \"result\", which is relative to the run directory."
+    },
+    "input": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "additionalProperties": false,
+      "description": "One input of a step: the file (or folder) and its content digest, compared on a later run to tell a step is stale. A \"settings\" input is the workflow file and the digest of that step's own settings; a \"module_library\" input is the library folders joined by the path separator."
+    }
+  }
+}

@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/physiomelinks/physiome_schemas/schemas/cuflynx_study.schema.json",
+  "title": "CUFLynx study manifest",
+  "description": "The study manifest, <study_name>_cuflynx_study.json: one file that says where every part of a study (calibrations, MCMC runs, sensitivity analyses, an emulator, a calibration workflow) is, so CUFLynx can reopen the whole study from it. CUFLynx calls this format study_manifest schema 1. libcuflynx writes it (utilities/cuflynx_study.py update_study, called by every calibration, MCMC run, sensitivity analysis, emulator training and calibration workflow) into the study's param_id_output_dir, which is the study's working dir; CUFLynx and libcuflynx's read_study read it. The file is merged, not overwritten: each analysis upserts its own entry and refreshes the study-level keys. Always written: schema and updated (and libcuflynx_version when the package version is known). Every other key is written only when it has a value. Paths are relative to the manifest's folder when they are inside the working dir, and absolute otherwise (study_dir, when present, is the base instead). The schema is open at every level: the keys are additive, a reader that predates one ignores it, and CUFLynx and other tools may add their own. The reader resolves every relative path in model, base_model, obs_data, params_for_id, user_inputs, user_funcs, system, the runs and sensitivity entries (dir, obs_data) and the workflow block; JSON Schema cannot say that a string is a path relative to the file.",
+  "type": "object",
+  "required": ["schema", "updated"],
+  "properties": {
+    "schema": {
+      "description": "The manifest format version. Always written. Only 1 exists.",
+      "const": 1
+    },
+    "study_name": {
+      "description": "The study's name: study_name from user_inputs, else file_prefix. It names the manifest file. Written when known.",
+      "type": "string"
+    },
+    "file_prefix": {
+      "description": "The model's file_prefix from user_inputs. Written when known.",
+      "type": "string"
+    },
+    "user_inputs": {
+      "description": "Path to the user_inputs yaml the latest analysis ran from (the stored copy, under inputs/user_inputs/, when inputs are copied). Written when known.",
+      "type": "string"
+    },
+    "model": {
+      "description": "The model to open: the calibrated model (<prefix>_calibrated.cellml in the working dir, or generated_models/<prefix>/<prefix>.cellml under it) once one exists, else base_model.",
+      "type": "string"
+    },
+    "base_model": {
+      "description": "The model the study was started from (user_inputs model_path), before any calibration. Written when known.",
+      "type": "string"
+    },
+    "obs_data": {
+      "description": "Path to the study's obs_data file (param_id_obs_path). Written when known.",
+      "type": "string"
+    },
+    "params_for_id": {
+      "description": "Path to the study's params_for_id file. Written when known.",
+      "type": "string"
+    },
+    "user_funcs": {
+      "description": "The user function files the study uses, by kind: operation_funcs_external_path, cost_funcs_external_path and modifier_funcs_external_path. Only kinds that are set are written. Closed: the writer controls the keys.",
+      "$ref": "#/$defs/user_funcs"
+    },
+    "system": {
+      "description": "What a generated model was built from, so generating it again needs nothing else. Written only when the module array and parameters files exist.",
+      "$ref": "#/$defs/system"
+    },
+    "solver_info": {
+      "description": "The solver settings a viewer needs to reproduce the traces: the solver_info keys (such as MaximumStep or method), with solver and dt folded in beside them. dt is the output interval. The keys depend on the solver, so the object is open.",
+      "type": "object"
+    },
+    "pre_time": {
+      "description": "The pre-simulation time of the study's user_inputs, in seconds. Written when set.",
+      "type": "number"
+    },
+    "sim_time": {
+      "description": "The simulation time of the study's user_inputs, in seconds. Written when set.",
+      "type": "number"
+    },
+    "runs": {
+      "description": "Calibration and MCMC runs, one entry per output directory, newest first (CUFLynx opens a study on its first run). Written once a run has started.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/entry" }
+    },
+    "sensitivity": {
+      "description": "Sensitivity analyses (Sobol and local), one entry per output directory, newest first. Written once an analysis has run.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/entry" }
+    },
+    "emulator": {
+      "description": "Path to a trained emulator's directory, when one was trained or user_inputs has use_emulator with an emulator_dir.",
+      "type": "string"
+    },
+    "workflow": {
+      "description": "Either the calibration workflow as run (written to the workflow's own manifest, replaced at each update) or, in a workflow step's manifest, the link back to the workflow's manifest.",
+      "anyOf": [
+        { "$ref": "#/$defs/workflow_block" },
+        { "$ref": "#/$defs/workflow_link" }
+      ]
+    },
+    "yaml_inputs": {
+      "description": "For each archived user_inputs yaml (a key, by its path), the stored inputs the run of that yaml read, so an export can point each yaml at its own versions. Written only when inputs are copied. Each value holds some of base_model, obs_data, params_for_id, user_funcs, system and emulator, as at the study level.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "base_model": { "type": "string" },
+          "obs_data": { "type": "string" },
+          "params_for_id": { "type": "string" },
+          "user_funcs": { "$ref": "#/$defs/user_funcs" },
+          "system": { "$ref": "#/$defs/system" },
+          "emulator": { "type": "string" }
+        }
+      }
+    },
+    "study_dir": {
+      "description": "The absolute path of the study's directory. Written only when cuflynx_study_copy_inputs is false (inputs are not copied); relative paths then resolve against it when it exists, else against the manifest's folder.",
+      "type": "string"
+    },
+    "updated": {
+      "description": "When the manifest was last written, as a local ISO 8601 time to the second without a time zone (2026-12-06T12:50:24). Always written.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+    },
+    "libcuflynx_version": {
+      "description": "The libcuflynx version that wrote the manifest. Written when the installed package version can be read.",
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "user_funcs": {
+      "type": "object",
+      "properties": {
+        "operation": { "description": "The operation functions file.", "type": "string" },
+        "cost": { "description": "The cost functions file.", "type": "string" },
+        "modifier": { "description": "The modifier functions file.", "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "system": {
+      "type": "object",
+      "properties": {
+        "module_array": { "description": "The module array file the model was generated from.", "type": "string" },
+        "parameters": { "description": "The parameters file next to it.", "type": "string" },
+        "module_library_dirs": {
+          "description": "The module library folders the array uses. Written with module_array when set.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "external_modules_dir": {
+          "description": "The external modules folder. Written with module_array when set.",
+          "type": "string"
+        },
+        "use_builtin_modules": {
+          "description": "Whether the built-in modules of libcuflynx are used (they are not copied). Written with module_array when set.",
+          "type": "boolean"
+        }
+      }
+    },
+    "entry": {
+      "description": "One analysis output directory in runs or sensitivity. Entries are upserted by dir, so a later analysis in the same directory merges into it.",
+      "type": "object",
+      "required": ["dir"],
+      "properties": {
+        "dir": {
+          "description": "The output directory: relative to the manifest inside the working dir, absolute outside it. Always written.",
+          "type": "string"
+        },
+        "method": {
+          "description": "The analysis that wrote the entry last. In runs, the param_id_method (such as CMA-ES, genetic_algorithm, bayesian, sp_minimize) or mcmc for an MCMC run. In sensitivity, sobol or local. A free string: the methods are registries that grow.",
+          "type": "string"
+        },
+        "analyses": {
+          "description": "Every method run in this directory, in order (a Sobol and then a local analysis in one directory list both). Written with method.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "status": {
+          "description": "For runs: running while it runs (a killed process leaves it so), then finished, stopped (interrupted) or failed. Sensitivity entries have none.",
+          "enum": ["running", "finished", "stopped", "failed"]
+        },
+        "obs_data": {
+          "description": "The obs_data the analysis used: the entry's own, else the study's. Written when known.",
+          "type": "string"
+        },
+        "outside": {
+          "description": "true when dir is outside the working dir, so a zip of the working dir does not hold it, and dir is absolute. Absent otherwise.",
+          "const": true
+        },
+        "updated": {
+          "description": "When the entry was last written, local ISO 8601 time. Always written.",
+          "type": "string"
+        }
+      }
+    },
+    "workflow_link": {
+      "description": "In a workflow step's manifest: the workflow's manifest and the step this manifest is of.",
+      "type": "object",
+      "required": ["manifest", "step"],
+      "properties": {
+        "manifest": { "description": "Path to the workflow's own manifest.", "type": "string" },
+        "step": { "description": "The step's id.", "type": "string" }
+      }
+    },
+    "workflow_block": {
+      "description": "A calibration workflow as run (runner.record_study): the workflow, its result, the target and every step. The step list holds every step, run or not.",
+      "type": "object",
+      "required": ["name", "steps"],
+      "properties": {
+        "name": { "description": "The workflow's name.", "type": "string" },
+        "file": { "description": "The workflow file written into the workflow's output directory.", "type": "string" },
+        "source": { "description": "The workflow file as the user gave it (its packed copy when inputs are copied). Null when the workflow was built in code.", "type": ["string", "null"] },
+        "result": { "description": "The workflow's result file, or null before one is written.", "type": ["string", "null"] },
+        "complete": { "description": "true when every step is done.", "type": "boolean" },
+        "target": {
+          "description": "The model the workflow calibrates.",
+          "type": "object",
+          "properties": {
+            "model": { "description": "The target as its files: {module_array, parameters}, a library module {module_type, version, parameterisation}, {external_model_path}, {cellml_model_path, parameters?} or {select: [...]}.", "type": ["object", "null"] },
+            "calibrated_parameters": { "description": "The merged calibrated parameters file, once written.", "type": ["string", "null"] },
+            "generated_model": { "description": "The target model generated from the merged values. Not written for an external target.", "type": ["string", "null"] },
+            "generated_parameters": { "description": "For an external target (not generated): the parameters file with the merged values.", "type": ["string", "null"] }
+          }
+        },
+        "steps": {
+          "description": "Every step, in run order.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/workflow_step" }
+        }
+      }
+    },
+    "workflow_step": {
+      "type": "object",
+      "required": ["id", "kind", "status"],
+      "properties": {
+        "id": { "description": "The step's id.", "type": "string" },
+        "kind": {
+          "description": "What the step does.",
+          "enum": ["calibration", "sensitivity", "reduction", "emulation", "identifiability", "set", "sweep", "uq", "combine", "simulate", "figure"]
+        },
+        "model": { "description": "The step's model as its files (as target.model), or null for a step with none, such as a reduction.", "type": ["object", "null"] },
+        "obs_data": { "description": "The step's obs_data path, or null.", "type": ["string", "null"] },
+        "params_for_id": { "description": "The step's params_for_id path, or null.", "type": ["string", "null"] },
+        "place": { "description": "Where the step's parameters go in the target; empty for a step with no model.", "type": "string" },
+        "status": { "description": "done, failed (the step that failed) or not_run.", "enum": ["done", "failed", "not_run"] },
+        "run": { "description": "The step's param_id output directory when done, else null.", "type": ["string", "null"] },
+        "outputs": {
+          "description": "When done: the step's outputs by name (which names depends on kind, for example param_id_output_dir, distribution_dir, calibrated_model, sobol_indices, emulator_dir, sweep_dir, uq_output_dir, figures), each a path or null. Null when not done.",
+          "type": ["object", "null"]
+        },
+        "manifest": { "description": "A calibration step's own manifest, when written; else null.", "type": ["string", "null"] },
+        "fixed_from": { "description": "Ids of steps whose values this one fixes. Always written.", "type": "array", "items": { "type": "string" } },
+        "priors_from": { "description": "Ids of steps whose posteriors this one takes as priors. Always written.", "type": "array", "items": { "type": "string" } },
+        "emulator_from": { "description": "The emulation step used, as a one-item list. Written when set.", "type": "array", "items": { "type": "string" } },
+        "result_from": { "description": "Written when set.", "type": "array", "items": { "type": "string" } },
+        "sensitivity_from": { "description": "Written when set.", "type": "array", "items": { "type": "string" } },
+        "params_for_id_from": { "description": "Written when set.", "type": "array", "items": { "type": "string" } },
+        "start_from": { "description": "Written when set.", "type": "array", "items": { "type": "string" } },
+        "scale_from": { "description": "Steps a set step scales values of. Written when set.", "type": "array", "items": { "type": "string" } },
+        "combine_from": { "description": "Steps a combine step takes values of. Written when set.", "type": "array", "items": { "type": "string" } },
+        "inputs_from": { "description": "Steps a figure step reads. Written when set.", "type": "array", "items": { "type": "string" } },
+        "reduction": { "description": "A reduction step's settings, as the workflow gave them. Written only for a reduction step.", "type": "object" }
+      }
+    }
+  }
+}

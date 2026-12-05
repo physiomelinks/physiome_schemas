@@ -1,0 +1,137 @@
+{
+  "param_entry_labels": [
+    "alpha",
+    "beta"
+  ],
+  "param_mins": [
+    0.0,
+    1.0
+  ],
+  "param_maxs": [
+    2.0,
+    5.0
+  ],
+  "param_names": [
+    [
+      "comp/alpha"
+    ],
+    [
+      "comp/beta"
+    ]
+  ],
+  "has_modifiers": true,
+  "param_defaults": {
+    "comp/alpha": 0.5,
+    "comp/beta": 2.0
+  },
+  "feature_labels": [
+    "max (max comp/x)",
+    "mean (mean comp/y)",
+    "pred (max comp/z)"
+  ],
+  "feature_r2": [
+    0.99,
+    0.98,
+    0.95
+  ],
+  "feature_rmse": [
+    0.01,
+    0.02,
+    0.01
+  ],
+  "feature_mae": [
+    0.008,
+    0.015,
+    0.01
+  ],
+  "feature_bias": [
+    0.001,
+    -0.002,
+    0.01
+  ],
+  "feature_max_abs_error": [
+    0.03,
+    0.05,
+    0.01
+  ],
+  "feature_nrmse": [
+    0.004,
+    0.006,
+    NaN
+  ],
+  "x_scale": {
+    "shift": [
+      0.0,
+      1.0
+    ],
+    "span": [
+      2.0,
+      4.0
+    ]
+  },
+  "y_scale": {
+    "shift": [
+      0.0,
+      3.0,
+      1.0
+    ],
+    "span": [
+      4.0,
+      12.0,
+      1.0
+    ]
+  },
+  "model_name": "GaussianProcess",
+  "design": {
+    "sample_type": "sobol",
+    "stages": [
+      {
+        "method": "sobol",
+        "num_samples": 50,
+        "weight": 1.0,
+        "num_used": 50
+      },
+      {
+        "method": "gradient_weighted",
+        "num_samples": 50,
+        "weight": 1.0,
+        "num_used": 48
+      }
+    ],
+    "num_stages": 2,
+    "num_train_samples": 100,
+    "num_used": 98,
+    "num_failed": 2,
+    "random_seed": 0,
+    "log_scale_params": false,
+    "reused_samples": true,
+    "fit_random_seed": 3
+  },
+  "settings": {
+    "num_train_samples": 64,
+    "sample_type": "sobol",
+    "min_r2": 0.9,
+    "fd_rel_step": 0.001,
+    "out_of_bounds": "error",
+    "models": "default",
+    "frac_per_stage": [
+      0.5,
+      0.5
+    ]
+  },
+  "fingerprint": {
+    "inputs_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "model_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "model_content_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "prediction_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  },
+  "provenance": {
+    "model_path": "generated_models/3compartment/3compartment.cellml",
+    "model_type": "cellml",
+    "solver": "CVODE_myokit"
+  },
+  "prediction_feature_labels": [
+    "pred (max comp/z)"
+  ],
+  "model_serialiser": "joblib"
+}
