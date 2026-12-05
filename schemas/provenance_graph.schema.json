@@ -1,0 +1,373 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/physiomelinks/physiome_schemas/schemas/provenance_graph.schema.json",
+  "title": "Provenance graph of a calibration workflow run",
+  "description": "How the values of a workflow run were set: provenance_graph.json in its output directory (libcuflynx.reporting.provenance). Text in a node's title and lines, and an edge's label, is plain with code between backticks.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "workflow",
+    "code",
+    "counts",
+    "nodes",
+    "edges"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 3,
+      "description": "The schema is closed (additionalProperties false; enums for a node's kind and an edge's style), so schema_version goes up whenever it gains or changes a kind, style or key, and a reader refuses a version it does not know. 2 added the figure and external node kinds and the writes and reads edge styles; 3 the derived origin and mark, and values calibrated before the run (origin calibrated, from_step null)."
+    },
+    "workflow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "output_dir",
+        "file",
+        "file_status",
+        "order",
+        "complete",
+        "finished",
+        "stale"
+      ],
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "output_dir": {
+          "type": "string"
+        },
+        "file": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The workflow file the run was started from."
+        },
+        "file_status": {
+          "$ref": "#/$defs/status",
+          "description": "Whether that file still has the content it ran with, whatever its formatting, key order or figure steps. A step's settings input is judged by that step's settings alone, so a re-formatted file leaves it current."
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "finished": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stale": {
+          "type": "boolean",
+          "description": "Whether any step's result is out of date."
+        }
+      }
+    },
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "description": "The program that wrote this graph: libcuflynx for a calibration workflow, or another library that writes the same format.",
+      "properties": {
+        "name": {"type": "string"},
+        "version": {"type": ["string", "null"]},
+        "git": {"$ref": "#/$defs/git"}
+      }
+    },
+    "code": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "libcuflynx_version",
+        "libcuflynx_git",
+        "project_git",
+        "libcellml_version"
+      ],
+      "properties": {
+        "libcuflynx_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "libcuflynx_git": {
+          "$ref": "#/$defs/git"
+        },
+        "project_git": {
+          "$ref": "#/$defs/git",
+          "description": "The repository holding the workflow file."
+        },
+        "libcellml_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "counts": {
+      "$ref": "#/$defs/counts",
+      "description": "How the values of the target were set."
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/edge"
+      }
+    }
+  },
+  "$defs": {
+    "status": {
+      "enum": [
+        "current",
+        "stale",
+        "missing"
+      ]
+    },
+    "origin": {
+      "enum": [
+        "calibrated",
+        "measured",
+        "derived",
+        "inherited",
+        "set_by_hand",
+        "unclassified"
+      ]
+    },
+    "git": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "commit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "HEAD, or null without a repository."
+        },
+        "dirty": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether tracked files had changed."
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "description": "How many values each origin set; a step also has fixed, those given by earlier steps, and, when it has obs_data, observables (data_items scored in the cost) and helper_items (data_items with weight 0, which only feed other items)."
+    },
+    "value": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "value",
+        "units",
+        "origin",
+        "from_step",
+        "data_reference",
+        "reason"
+      ],
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "As the model names it."
+        },
+        "value": {
+          "type": [
+            "number",
+            "string",
+            "null"
+          ]
+        },
+        "units": {
+          "type": "string"
+        },
+        "origin": {
+          "$ref": "#/$defs/origin"
+        },
+        "from_step": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The step of this run that calibrated it; null for every other value, including one calibrated before the run (origin calibrated in its parameters file)."
+        },
+        "data_reference": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "path",
+        "sha256",
+        "status"
+      ],
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        }
+      }
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "title",
+        "lines",
+        "mark",
+        "status",
+        "stale",
+        "counts",
+        "parameters",
+        "inputs"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "source",
+            "step",
+            "analysis",
+            "values",
+            "target",
+            "figure",
+            "external"
+          ],
+          "description": "figure: the files a sweep, simulate or figure step wrote, named in one box. external: a script outside the workflow, in a graph written before figures were steps; no longer produced."
+        },
+        "title": {
+          "type": "string"
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mark": {
+          "enum": [
+            "calibrated",
+            "measured",
+            "derived",
+            "inherited",
+            "set_by_hand",
+            "unclassified",
+            "mixed",
+            null
+          ],
+          "description": "What set this box's values; null for a box that sets none."
+        },
+        "status": {
+          "enum": [
+            "done",
+            "not_run"
+          ]
+        },
+        "stale": {
+          "type": "boolean"
+        },
+        "counts": {
+          "$ref": "#/$defs/counts"
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value"
+          }
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/input"
+          }
+        }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to",
+        "label",
+        "style"
+      ],
+      "properties": {
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "style": {
+          "enum": [
+            "order",
+            "fixed",
+            "prior",
+            "merge",
+            "given",
+            "writes",
+            "reads"
+          ]
+        }
+      }
+    }
+  }
+}

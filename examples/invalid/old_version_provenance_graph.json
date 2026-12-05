@@ -1,0 +1,380 @@
+{
+ "schema_version": 2,
+ "workflow": {
+  "name": "windkessel",
+  "output_dir": "cli_out",
+  "file": "wf/calibration_workflow.json",
+  "file_status": "current",
+  "order": [
+   "fit",
+   "local",
+   "posterior"
+  ],
+  "complete": true,
+  "finished": "2026-11-17T10:17:24",
+  "stale": false
+ },
+ "producer": {
+  "name": "libcuflynx",
+  "version": "0.7.3",
+  "git": {
+   "commit": "3c17afd689114598a3c81ce6cbbefc8d7d9e7d33",
+   "dirty": false
+  }
+ },
+ "code": {
+  "libcuflynx_version": "0.7.3",
+  "libcuflynx_git": {
+   "commit": "3c17afd689114598a3c81ce6cbbefc8d7d9e7d33",
+   "dirty": false
+  },
+  "project_git": {
+   "commit": null,
+   "dirty": null
+  },
+  "libcellml_version": "0.7.2"
+ },
+ "counts": {
+  "calibrated": 2,
+  "measured": 0,
+  "derived": 0,
+  "inherited": 0,
+  "set_by_hand": 0,
+  "unclassified": 1
+ },
+ "nodes": [
+  {
+   "id": "__source__",
+   "title": "Model source",
+   "kind": "source",
+   "mark": "unclassified",
+   "lines": [
+    "CellML model `windkessel.cellml`",
+    "1 unclassified",
+    "`Q_in_wk` = 0.0001 m3_per_s, unclassified: initial value in windkessel.cellml"
+   ],
+   "status": "done",
+   "stale": false,
+   "counts": {
+    "calibrated": 0,
+    "measured": 0,
+    "derived": 0,
+    "inherited": 0,
+    "set_by_hand": 0,
+    "unclassified": 1
+   },
+   "parameters": [
+    {
+     "name": "Q_in_wk",
+     "value": 0.0001,
+     "units": "m3_per_s",
+     "origin": "unclassified",
+     "from_step": null,
+     "data_reference": "initial value in windkessel.cellml",
+     "reason": ""
+    }
+   ],
+   "inputs": []
+  },
+  {
+   "id": "fit",
+   "title": "fit",
+   "lines": [
+    "CellML model `windkessel.cellml`",
+    "2 parameters, 2 observables",
+    "Genetic algorithm",
+    "data `fit_obs_data.json`",
+    "`wk/R` = 9.687e+07 Pa_s_per_m3, calibrated here",
+    "`wk/C` = 8.662e-09 m3_per_Pa, calibrated here"
+   ],
+   "kind": "step",
+   "mark": "calibrated",
+   "status": "done",
+   "stale": false,
+   "counts": {
+    "calibrated": 2,
+    "measured": 0,
+    "derived": 0,
+    "inherited": 0,
+    "set_by_hand": 0,
+    "unclassified": 1,
+    "fixed": 0,
+    "observables": 2,
+    "helper_items": 0
+   },
+   "parameters": [
+    {
+     "name": "R_wk",
+     "value": 96873156.91086806,
+     "units": "Pa_s_per_m3",
+     "origin": "calibrated",
+     "from_step": "fit",
+     "data_reference": "",
+     "reason": ""
+    },
+    {
+     "name": "C_wk",
+     "value": 8.661833375139222e-09,
+     "units": "m3_per_Pa",
+     "origin": "calibrated",
+     "from_step": "fit",
+     "data_reference": "",
+     "reason": ""
+    }
+   ],
+   "inputs": [
+    {
+     "key": "obs_data",
+     "path": "wf/data/fit_obs_data.json",
+     "sha256": "ba3674e0f18b958302cbe636738b2c459ff22e70468fe8b014f6226c965b3691",
+     "status": "current"
+    },
+    {
+     "key": "params_for_id",
+     "path": "wf/data/fit_params_for_id.json",
+     "sha256": "a459802808a52930b3f45aed02d0e7e634b5ccd3201319f28117df64f1c9245b",
+     "status": "current"
+    },
+    {
+     "key": "cellml_model",
+     "path": "windkessel.cellml",
+     "sha256": "eeb72c882d75b07ac379db1610ae7e612e6a937120468cbd8b4e33ba2f77cc53",
+     "status": "current"
+    },
+    {
+     "key": "settings",
+     "path": "wf/calibration_workflow.json",
+     "sha256": "0d32b90b2057b080a3ab2aa48e3f3a35a0e37f3d885cf454a58ba10d0db7301b",
+     "status": "current"
+    }
+   ]
+  },
+  {
+   "id": "local",
+   "title": "local",
+   "lines": [
+    "CellML model `windkessel.cellml`",
+    "2 parameters, 2 observables",
+    "Local sensitivity analysis",
+    "data `fit_obs_data.json`",
+    "`wk/C` = 8.662e-09 m3_per_Pa, fixed: calibrated by fit on `fit_obs_data.json`",
+    "`wk/R` = 9.687e+07 Pa_s_per_m3, fixed: calibrated by fit on `fit_obs_data.json`"
+   ],
+   "kind": "analysis",
+   "mark": null,
+   "status": "done",
+   "stale": false,
+   "counts": {
+    "calibrated": 0,
+    "measured": 0,
+    "derived": 0,
+    "inherited": 0,
+    "set_by_hand": 0,
+    "unclassified": 1,
+    "fixed": 2,
+    "observables": 2,
+    "helper_items": 0
+   },
+   "parameters": [
+    {
+     "name": "C_wk",
+     "value": 8.661833375139222e-09,
+     "units": "m3_per_Pa",
+     "origin": "calibrated",
+     "from_step": "fit",
+     "data_reference": "",
+     "reason": ""
+    },
+    {
+     "name": "R_wk",
+     "value": 96873156.91086806,
+     "units": "Pa_s_per_m3",
+     "origin": "calibrated",
+     "from_step": "fit",
+     "data_reference": "",
+     "reason": ""
+    }
+   ],
+   "inputs": [
+    {
+     "key": "obs_data",
+     "path": "wf/data/fit_obs_data.json",
+     "sha256": "ba3674e0f18b958302cbe636738b2c459ff22e70468fe8b014f6226c965b3691",
+     "status": "current"
+    },
+    {
+     "key": "params_for_id",
+     "path": "wf/data/fit_params_for_id.json",
+     "sha256": "a459802808a52930b3f45aed02d0e7e634b5ccd3201319f28117df64f1c9245b",
+     "status": "current"
+    },
+    {
+     "key": "cellml_model",
+     "path": "windkessel.cellml",
+     "sha256": "eeb72c882d75b07ac379db1610ae7e612e6a937120468cbd8b4e33ba2f77cc53",
+     "status": "current"
+    },
+    {
+     "key": "settings",
+     "path": "wf/calibration_workflow.json",
+     "sha256": "083b67dde75268bf6e99c6b8ad31a61a1afee27b8d4eee0fea76572266a3ddd8",
+     "status": "current"
+    }
+   ]
+  },
+  {
+   "id": "posterior",
+   "title": "posterior",
+   "lines": [
+    "CellML model `windkessel.cellml`",
+    "2 parameters, 2 observables",
+    "MCMC at its values",
+    "data `fit_obs_data.json`",
+    "`wk/C` = 8.662e-09 m3_per_Pa, fixed: calibrated by fit on `fit_obs_data.json`",
+    "`wk/R` = 9.687e+07 Pa_s_per_m3, fixed: calibrated by fit on `fit_obs_data.json`"
+   ],
+   "kind": "analysis",
+   "mark": null,
+   "status": "done",
+   "stale": false,
+   "counts": {
+    "calibrated": 0,
+    "measured": 0,
+    "derived": 0,
+    "inherited": 0,
+    "set_by_hand": 0,
+    "unclassified": 1,
+    "fixed": 2,
+    "observables": 2,
+    "helper_items": 0
+   },
+   "parameters": [
+    {
+     "name": "C_wk",
+     "value": 8.661833375139222e-09,
+     "units": "m3_per_Pa",
+     "origin": "calibrated",
+     "from_step": "fit",
+     "data_reference": "",
+     "reason": ""
+    },
+    {
+     "name": "R_wk",
+     "value": 96873156.91086806,
+     "units": "Pa_s_per_m3",
+     "origin": "calibrated",
+     "from_step": "fit",
+     "data_reference": "",
+     "reason": ""
+    }
+   ],
+   "inputs": [
+    {
+     "key": "obs_data",
+     "path": "wf/data/fit_obs_data.json",
+     "sha256": "ba3674e0f18b958302cbe636738b2c459ff22e70468fe8b014f6226c965b3691",
+     "status": "current"
+    },
+    {
+     "key": "params_for_id",
+     "path": "wf/data/fit_params_for_id.json",
+     "sha256": "a459802808a52930b3f45aed02d0e7e634b5ccd3201319f28117df64f1c9245b",
+     "status": "current"
+    },
+    {
+     "key": "cellml_model",
+     "path": "windkessel.cellml",
+     "sha256": "eeb72c882d75b07ac379db1610ae7e612e6a937120468cbd8b4e33ba2f77cc53",
+     "status": "current"
+    },
+    {
+     "key": "settings",
+     "path": "wf/calibration_workflow.json",
+     "sha256": "3c503e826c46d0d5b98b4cb968153561fb51d0a3d6b5211c34b7f696d6d6be43",
+     "status": "current"
+    }
+   ]
+  },
+  {
+   "id": "__target__",
+   "title": "Merged: windkessel.cellml",
+   "lines": [
+    "CellML model",
+    "2 calibrated values",
+    "`wk/C` = 8.662e-09 m3_per_Pa, calibrated by fit on `fit_obs_data.json`",
+    "`wk/R` = 9.687e+07 Pa_s_per_m3, calibrated by fit on `fit_obs_data.json`"
+   ],
+   "kind": "target",
+   "mark": null,
+   "status": "done",
+   "stale": false,
+   "counts": {
+    "calibrated": 2,
+    "measured": 0,
+    "derived": 0,
+    "inherited": 0,
+    "set_by_hand": 0,
+    "unclassified": 1
+   },
+   "parameters": [
+    {
+     "name": "C_wk",
+     "value": 8.661833375139222e-09,
+     "units": "m3_per_Pa",
+     "origin": "calibrated",
+     "from_step": "fit",
+     "data_reference": "calibration workflow windkessel, step fit",
+     "reason": ""
+    },
+    {
+     "name": "R_wk",
+     "value": 96873156.91086806,
+     "units": "Pa_s_per_m3",
+     "origin": "calibrated",
+     "from_step": "fit",
+     "data_reference": "calibration workflow windkessel, step fit",
+     "reason": ""
+    }
+   ],
+   "inputs": []
+  }
+ ],
+ "edges": [
+  {
+   "from": "__source__",
+   "to": "fit",
+   "label": "generates",
+   "style": "order"
+  },
+  {
+   "from": "__source__",
+   "to": "local",
+   "label": "generates",
+   "style": "order"
+  },
+  {
+   "from": "__source__",
+   "to": "posterior",
+   "label": "generates",
+   "style": "order"
+  },
+  {
+   "from": "fit",
+   "to": "local",
+   "label": "at its fit",
+   "style": "order"
+  },
+  {
+   "from": "fit",
+   "to": "posterior",
+   "label": "at its fit",
+   "style": "order"
+  },
+  {
+   "from": "fit",
+   "to": "__target__",
+   "label": "",
+   "style": "merge"
+  }
+ ]
+}
