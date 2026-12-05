@@ -1,0 +1,6 @@
+{
+ "workflow_name": "empty",
+ "target": {
+  "external_model_path": "model.py"
+ }
+}
