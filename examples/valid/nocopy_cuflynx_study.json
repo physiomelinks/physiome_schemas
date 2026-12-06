@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "study_name": "demo",
+  "file_prefix": "demo",
+  "user_inputs": "/path/to/inputs/user_inputs.yaml",
+  "model": "/path/to/inputs/model.cellml",
+  "base_model": "/path/to/inputs/model.cellml",
+  "obs_data": "/path/to/inputs/obs.json",
+  "params_for_id": "/path/to/inputs/params_for_id.json",
+  "user_funcs": {
+    "operation": "/path/to/inputs/ops.py"
+  },
+  "system": {
+    "module_array": "/path/to/resources/demo_module_array.json",
+    "parameters": "/path/to/resources/demo_parameters.json",
+    "use_builtin_modules": true
+  },
+  "solver_info": {
+    "MaximumStep": 0.0001,
+    "solver": "CVODE_myokit",
+    "dt": 0.01
+  },
+  "pre_time": 100,
+  "sim_time": 10,
+  "runs": [
+    {
+      "dir": "CMA-ES_demo_obs",
+      "method": "CMA-ES",
+      "status": "finished",
+      "obs_data": "/path/to/inputs/obs.json",
+      "analyses": [
+        "CMA-ES"
+      ],
+      "updated": "2026-12-06T12:50:24"
+    }
+  ],
+  "study_dir": "/path/to/out",
+  "updated": "2026-12-06T12:50:24",
+  "libcuflynx_version": "0.4.1"
+}

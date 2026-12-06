@@ -1,0 +1,1411 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/physiomelinks/physiome_schemas/schemas/user_inputs.schema.json",
+  "title": "libcuflynx run configuration (user_inputs.yaml)",
+  "description": "The run configuration read by every libcuflynx stage: user_run_files/user_inputs.yaml, or the file named by its user_inputs_path_override, or a dated user_inputs_<yymmdd>.yaml archive that each run writes. The file is YAML; this schema checks the loaded YAML document (the examples are that document written as JSON). Written by users, CUFLynx, PhLynx and pipeline bundles; read by the YAML parser (PrimitiveParsers.YamlFileParser.parse_user_inputs_file). Only file_prefix is required (or module_array_path, which supplies it); every other key has a default. The root is CLOSED: the reader refuses a top-level key it does not know (refuse_unknown_user_inputs_keys, with a \"did you mean\"), as well as the removed keys ga_options, debug_ga_options, mcmc_options, debug_mcmc_options and do_mcmc. A config built as a dict in code may carry more; a loaded file may not. The option blocks (optimiser_options, UQ_options, sa_options, ia_options, param_reduction_options, emulator_settings) are open; solver_info is closed. The enums for model_type, solver and param_id_method are generated from the Python registries SOLVER_SCHEMA and PARAM_ID_METHODS, so this file must be regenerated when they change. The file has no version key. The resolved config the parser builds also holds derived keys (model_path and others, marked Derived); a dated archive carries them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [],
+  "properties": {
+    "DEBUG": {
+      "type": "boolean",
+      "description": "Run with the debug blocks: debug_optimiser_options overrides optimiser_options, and debug_UQ_options replaces UQ_options. Default false. Read by every stage.",
+      "default": false
+    },
+    "file_prefix": {
+      "type": "string",
+      "description": "The model name. Ties together the resources files <file_prefix>_module_array.json, _parameters.json, _obs_data.json and _params_for_id.json. Required (the reader raises without it, unless module_array_path supplies it). Read by every stage."
+    },
+    "module_array_path": {
+      "type": "string",
+      "description": "Alias: a path to <file_prefix>_module_array.json (or .csv). Sets file_prefix and resources_dir, then is removed. Refused if those are also set to something else."
+    },
+    "parameters_path": {
+      "type": "string",
+      "description": "Alias: path to the parameters file. Sets input_param_file (absolute), then is removed. Refused if input_param_file is also set."
+    },
+    "input_param_file": {
+      "type": "string",
+      "description": "The model's nested parameters JSON, a name in resources_dir or an absolute path. A parameters CSV is refused (cuflynx-upgrade parameters). Written by the user; read by generation and calibration."
+    },
+    "user_inputs_path_override": {
+      "type": [
+        "string",
+        "boolean",
+        "null"
+      ],
+      "description": "When a path that exists, every stage reads its config from that file instead of this one; a path that does not exist is an error. Leave unset (or False/null) to use this file. Only read from the user_inputs.yaml the stages find themselves."
+    },
+    "model_type": {
+      "enum": [
+        "cellml",
+        "python",
+        "cpp",
+        "casadi_python",
+        "aadc_python",
+        "external_python"
+      ],
+      "description": "The model form. Default cellml (DEFAULT_MODEL_TYPE); when absent, a named solver picks its own model_type. The list is generated from SOLVER_SCHEMA[\"model_types\"]."
+    },
+    "solver": {
+      "enum": [
+        "CVODE_myokit",
+        "CVODE_libopencor",
+        "BE_batched_c",
+        "CVODES_batched_c",
+        "solve_ivp",
+        "CVODE",
+        "RK4",
+        "explEul",
+        "Heun",
+        "midpoint",
+        "casadi_integrator",
+        "aadc_semi_implicit",
+        "external",
+        "CVODE_opencor"
+      ],
+      "description": "The solver (the parser moves it into solver_info.solver and deletes this key from the resolved config). Default: the model_type's own (SOLVER_SCHEMA default_solver_by_model_type). The list is generated from SOLVER_SCHEMA solvers_by_model_type plus the aliases CVODE_opencor and CVODE; which solver goes with which model_type is checked by the reader, not by this schema."
+    },
+    "solver_info": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Settings for the solver. CLOSED: validate_solver_info refuses a key the chosen solver does not accept, so this schema lists the union over all solvers and the reader checks which solver takes which. A cellml CVODE_myokit run takes MaximumStep, rtol, atol; see each property for the rest. Defaults are per solver (SOLVER_INFO_FIELDS).",
+      "additionalProperties": false,
+      "properties": {
+        "solver": {
+          "type": "string",
+          "enum": [
+            "CVODE_myokit",
+            "CVODE_libopencor",
+            "BE_batched_c",
+            "CVODES_batched_c",
+            "solve_ivp",
+            "CVODE",
+            "RK4",
+            "explEul",
+            "Heun",
+            "midpoint",
+            "casadi_integrator",
+            "aadc_semi_implicit",
+            "external",
+            "CVODE_opencor"
+          ],
+          "description": "The solver, when written inside solver_info rather than as the top-level solver. Filled in from the top-level solver when absent."
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "CVODE",
+            "backward_euler",
+            "trbdf2",
+            "RK45",
+            "RK23",
+            "DOP853",
+            "Radau",
+            "BDF",
+            "LSODA",
+            "forward_euler",
+            "RK4",
+            "explEul",
+            "Heun",
+            "midpoint",
+            "cvodes",
+            "idas",
+            "collocation",
+            "rk",
+            "semi_implicit_euler",
+            "bdf",
+            "adaptive_rk45",
+            "semi_implicit",
+            "semi_implicit_signed",
+            "implicit_euler_ift",
+            "implicit_newton",
+            "bdf_newton",
+            "rk4",
+            "external"
+          ],
+          "description": "The integrator method, e.g. RK45 for solve_ivp, cvodes for casadi_integrator. Which methods are valid depends on the solver (SOLVER_SCHEMA methods_by_solver); the reader checks the pairing, which this schema does not. Default: the solver's own default method."
+        },
+        "dt_solver": {
+          "type": "number",
+          "description": "Step of the fixed-step and C++ solvers; seeds the solver's own maximum-step key. For the variable-step cellml solvers MaximumStep is read instead, and a different dt_solver is refused."
+        },
+        "MaximumStep": {
+          "description": "Maximum integrator step size (myokit Simulation.set_max_step_size). Accepted by: CVODE_myokit, CVODE_libopencor, BE_batched_c, CVODES_batched_c. Defaults differ per solver; see SOLVER_INFO_FIELDS.",
+          "type": "number"
+        },
+        "rtol": {
+          "description": "Relative integration tolerance. Accepted by: CVODE_myokit, CVODE_libopencor, BE_batched_c, CVODES_batched_c, CVODE, RK4, explEul, Heun, midpoint, solve_ivp, casadi_integrator (alias of reltol/abstol). Defaults differ per solver; see SOLVER_INFO_FIELDS.",
+          "type": "number"
+        },
+        "atol": {
+          "description": "Absolute integration tolerance. Accepted by: CVODE_myokit, CVODE_libopencor, BE_batched_c, CVODES_batched_c, CVODE, RK4, explEul, Heun, midpoint, solve_ivp, casadi_integrator (alias of reltol/abstol). Defaults differ per solver; see SOLVER_INFO_FIELDS.",
+          "type": "number"
+        },
+        "MaximumNumberOfSteps": {
+          "description": "Maximum number of internal integrator steps per output step (SolverCvode.maximum_number_of_steps). Accepted by: CVODE_libopencor, BE_batched_c, CVODES_batched_c, CVODE, RK4, explEul, Heun, midpoint. Defaults differ per solver; see SOLVER_INFO_FIELDS.",
+          "type": "integer"
+        },
+        "threads": {
+          "description": "OpenMP threads over the blocks (results are the same for any number). Accepted by: BE_batched_c, CVODES_batched_c, aadc_semi_implicit. Defaults differ per solver; see SOLVER_INFO_FIELDS.",
+          "type": "integer"
+        },
+        "jacobian": {
+          "description": "'exact': generated by differentiating the equations; 'finite_difference': differences of the rates (for comparison). Accepted by: BE_batched_c, CVODES_batched_c. Defaults differ per solver; see SOLVER_INFO_FIELDS.",
+          "enum": [
+            "exact",
+            "finite_difference"
+          ]
+        },
+        "build_dir": {
+          "description": "Folder that caches the built C library of each model (the system temp folder by default). Accepted by: BE_batched_c, CVODES_batched_c. Defaults differ per solver; see SOLVER_INFO_FIELDS.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "max_step": {
+          "description": "Maximum step size passed to scipy.integrate.solve_ivp. Accepted by: solve_ivp, casadi_integrator, aadc_semi_implicit. Defaults differ per solver; see SOLVER_INFO_FIELDS.",
+          "type": "number"
+        },
+        "vectorized": {
+          "description": "Whether the RHS accepts vectorised input (scipy solve_ivp option). Accepted by: solve_ivp. Defaults differ per solver; see SOLVER_INFO_FIELDS.",
+          "type": "boolean"
+        },
+        "dense_output": {
+          "description": "Whether to compute a continuous (dense) solution. Accepted by: solve_ivp. Defaults differ per solver; see SOLVER_INFO_FIELDS.",
+          "type": "boolean"
+        },
+        "jac": {
+          "description": "Optional Jacobian specification for implicit methods. Accepted by: solve_ivp. Defaults differ per solver; see SOLVER_INFO_FIELDS.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "user_config": {
+          "description": "free-form options dict passed to the user class's init_solver via config['solver_info'] Accepted by: external. Defaults differ per solver; see SOLVER_INFO_FIELDS.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "external_parameters_file": {
+          "description": "a parameters file ({component: {variable: {value, ...}}}) whose values replace the defaults of SIM_HELPER.parameters; set from the user input external_parameters_file Accepted by: external. Defaults differ per solver; see SOLVER_INFO_FIELDS.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "max_step_size": {
+          "description": "Maximum step size for the adaptive CasADi integrators (cvodes/idas/etc). Accepted by: casadi_integrator. Defaults differ per solver; see SOLVER_INFO_FIELDS.",
+          "type": "number"
+        },
+        "max_num_steps": {
+          "description": "Maximum number of internal integrator steps. Accepted by: casadi_integrator. Defaults differ per solver; see SOLVER_INFO_FIELDS.",
+          "type": "integer"
+        },
+        "reltol": {
+          "description": "Relative integration tolerance (SUNDIALS naming). Accepted by: casadi_integrator. Defaults differ per solver; see SOLVER_INFO_FIELDS.",
+          "type": "number"
+        },
+        "abstol": {
+          "description": "Absolute integration tolerance (SUNDIALS naming). Accepted by: casadi_integrator. Defaults differ per solver; see SOLVER_INFO_FIELDS.",
+          "type": "number"
+        },
+        "options": {
+          "description": "Extra options passed straight through to the CasADi integrator. Accepted by: casadi_integrator. Defaults differ per solver; see SOLVER_INFO_FIELDS.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "jit": {
+          "description": "Generate C for the model right-hand side and its derivatives and compile it (methods cvodes, idas, collocation, rk); on by default. Each integrator compiles once per process. Needs a C compiler: left unset, it runs without jit (with a warning) when there is none; set to true, it is an error. false turns it off. Accepted by: casadi_integrator. Defaults differ per solver; see SOLVER_INFO_FIELDS.",
+          "type": "boolean"
+        },
+        "compiler": {
+          "description": "CasADi's JIT compiler plugin: 'shell' runs a system C compiler (gcc by default), 'clang' uses CasADi's built-in clang where it has one. Read only with jit. Accepted by: casadi_integrator. Defaults differ per solver; see SOLVER_INFO_FIELDS.",
+          "enum": [
+            "shell",
+            "clang"
+          ]
+        },
+        "jit_options": {
+          "description": "Options for the JIT compiler plugin, e.g. {compiler: clang, flags: ['-O3']} for 'shell'. Default flags ['-O2']. Read only with jit. Accepted by: casadi_integrator. Defaults differ per solver; see SOLVER_INFO_FIELDS.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "tol": {
+          "description": "Integration tolerance for the adaptive AADC integrator. Accepted by: aadc_semi_implicit. Defaults differ per solver; see SOLVER_INFO_FIELDS.",
+          "type": "number"
+        },
+        "jac_lag": {
+          "description": "How many sub-steps the signed scheme reuses one diagonal Jacobian for before recomputing it (semi_implicit_signed, and the tape/kernel gradients of the same scheme). Higher is faster and less stable, and it is only safe in combination with sub-stepping: measured on 3compartment at dt=0.01, jac_lag=10 with no sub-stepping diverges within 15 steps, while the same lag at max_step=0.001 (10 sub-steps) stays within 2% of CVODE_myokit. Set to 1 to recompute every sub-step. Accepted by: aadc_semi_implicit. Defaults differ per solver; see SOLVER_INFO_FIELDS.",
+          "type": "integer"
+        },
+        "gradient_strategy": {
+          "description": "How method 'semi_implicit_signed' evaluates its gradient: 'tape' records the whole integration on one AADC tape and replays it; 'kernel' replays compute_rates recorded once as an aadc-ode kernel (faster; needs the [aadc] extra, and falls back to 'tape' with a warning when aadc-ode is not installed). Same integration either way -- this chooses where the loop runs, not what it solves. Ignored by every other method. Accepted by: aadc_semi_implicit. Defaults differ per solver; see SOLVER_INFO_FIELDS.",
+          "enum": [
+            "tape",
+            "kernel"
+          ]
+        }
+      }
+    },
+    "param_id_method": {
+      "enum": [
+        "genetic_algorithm",
+        "CMA-ES",
+        "CMAES",
+        "cmaes",
+        "bayesian",
+        "sp_minimize",
+        "multi_start_sp_minimize"
+      ],
+      "default": "CMA-ES",
+      "description": "The calibration method; CMAES and cmaes are aliases of CMA-ES. Default CMA-ES. The list is generated from PARAM_ID_METHODS and valid_param_id_methods()."
+    },
+    "do_ad": {
+      "type": "boolean",
+      "description": "Ask the gradient-based methods (sp_minimize, multi_start_sp_minimize) for an exact gradient: AD for casadi_python and aadc_python, forward sensitivities for cellml + CVODE_myokit. Refused for other models unless use_emulator is true. Default false.",
+      "default": false
+    },
+    "pre_time": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "default": 0.0,
+      "description": "Simulated time to reach steady state before logging. Default 0. A calibration is timed by the obs_data protocol_info instead."
+    },
+    "sim_time": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "Logged simulation duration. When absent it is set to null and taken from protocol_info."
+    },
+    "dt": {
+      "type": "number",
+      "default": 0.01,
+      "description": "Output sampling step, at most every dt in the obs_data. Default 0.01. The reader requires a float in the YAML (0.01 or 1.0, not 1), which JSON cannot tell from an integer."
+    },
+    "resources_dir": {
+      "type": "string",
+      "description": "Directory of the input resources. A relative path is taken from the directory of the config file when it was named by user_inputs_path_override. Default: the package resources directory."
+    },
+    "generated_models_dir": {
+      "type": "string",
+      "description": "Where generated models go. Default: the package generated_models directory."
+    },
+    "param_id_output_dir": {
+      "type": "string",
+      "description": "Where calibration, UQ, sensitivity and emulator output go. Default: the package param_id_output directory."
+    },
+    "external_modules_dir": {
+      "description": "One directory, or a list, of user module configs. Each must exist. null (as in a dated archive) means none.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "module_library_dirs": {
+      "description": "One directory, or a list, searched recursively for modules. Each must exist. null (as in a dated archive) means none.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "use_builtin_modules": {
+      "type": "boolean",
+      "description": "false uses only the external modules and module libraries. Default true.",
+      "default": true
+    },
+    "param_id_obs_path": {
+      "type": "string",
+      "description": "The obs_data file to calibrate against: absolute, or relative to the run directory (to the config's directory for user_inputs_path_override), else the user directory."
+    },
+    "params_for_id_file": {
+      "type": "string",
+      "description": "Name of the params_for_id JSON in resources_dir. Default <file_prefix>_params_for_id.json. A CSV is refused."
+    },
+    "study_name": {
+      "type": "string",
+      "description": "Name of the study manifest <study_name>_cuflynx_study.json. Default file_prefix."
+    },
+    "write_cuflynx_study": {
+      "type": "boolean",
+      "description": "false turns the study manifest off. Default true.",
+      "default": true
+    },
+    "cuflynx_study_copy_inputs": {
+      "type": "boolean",
+      "description": "false keeps the dated user_inputs archive in resources_dir instead of the study working dir. Default true."
+    },
+    "cuflynx_working_dir": {
+      "type": "string",
+      "description": "The study working directory. Set by the calibration workflow runner; derived."
+    },
+    "operation_funcs_external_path": {
+      "type": "string",
+      "description": "A Python file of the user's operation funcs, registered beside the built-ins. Relative paths resolve from the repository root or the config's directory. Default none."
+    },
+    "cost_funcs_external_path": {
+      "type": "string",
+      "description": "A Python file of the user's cost funcs. As operation_funcs_external_path."
+    },
+    "modifier_funcs_external_path": {
+      "type": "string",
+      "description": "A Python file of the user's modifier funcs. As operation_funcs_external_path."
+    },
+    "external_model_path": {
+      "type": "string",
+      "description": "The user's solver class file for model_type external_python. Default funcs_user/<file_prefix>_model.py."
+    },
+    "external_parameters_file": {
+      "type": "string",
+      "description": "A parameters file whose values replace an external_python class's defaults; copied into solver_info."
+    },
+    "generated_model_path": {
+      "type": "string",
+      "description": "A model to run that is kept elsewhere, such as a study working-dir copy; used in place of the generated path."
+    },
+    "couple_to_1d": {
+      "type": "boolean",
+      "description": "Couple a cpp model to a 1D model. Default false.",
+      "default": false
+    },
+    "cpp_generated_models_dir": {
+      "type": "string",
+      "description": "Where the cpp files go. Default: the model's folder in generated_models_dir."
+    },
+    "cpp_output_dir": {
+      "type": "string",
+      "description": "Where a cpp run writes output. Written by CUFLynx's export."
+    },
+    "cpp_1d_model_config_path": {
+      "type": "string",
+      "description": "The 1D model config (input1d.dat); needed when couple_to_1d is true."
+    },
+    "model_1d_config_path": {
+      "type": "string",
+      "description": "The 1D model config path, as cpp_1d_model_config_path."
+    },
+    "coupler_pipe_dir": {
+      "type": "string",
+      "description": "Directory of the pipes of a 0D-1D coupled run. Written by CUFLynx's export."
+    },
+    "solver_1d_type": {
+      "type": "string",
+      "description": "The 1D solver type, starting with py (cpp is not implemented). Needed when a 1D model is generated."
+    },
+    "generate_1d": {
+      "type": "boolean",
+      "description": "Generate the 1D model code."
+    },
+    "create_main_0d": {
+      "type": "boolean",
+      "description": "Whether the cpp generator writes a main file for the 0D model."
+    },
+    "human_readable": {
+      "type": "boolean",
+      "description": "Whether generated CellML is written human readable. Default true.",
+      "default": true
+    },
+    "validate_generated_model": {
+      "type": "boolean",
+      "description": "false skips the libCellML validation of the generated model. Default true.",
+      "default": true
+    },
+    "file_name_prefix": {
+      "type": "string",
+      "description": "Legacy name for file_prefix, read as a fallback (study manifest, identifiability analysis)."
+    },
+    "do_sensitivity": {
+      "type": "boolean",
+      "description": "Run sensitivity analysis with sa_options. Default false.",
+      "default": false
+    },
+    "do_param_reduction": {
+      "type": "boolean",
+      "description": "Reduce the parameters after the Sobol analysis. Default false.",
+      "default": false
+    },
+    "do_uq": {
+      "type": "boolean",
+      "description": "Run uncertainty quantification with UQ_options. Default false.",
+      "default": false
+    },
+    "do_ia": {
+      "type": "boolean",
+      "description": "Run identifiability analysis with ia_options. Default false.",
+      "default": false
+    },
+    "do_emulation": {
+      "type": "boolean",
+      "description": "Train an emulator against the solver. Default false.",
+      "default": false
+    },
+    "use_emulator": {
+      "type": "boolean",
+      "description": "Make calibration, SA, UQ and IA evaluate the trained emulator. Default false.",
+      "default": false
+    },
+    "do_simulation": {
+      "type": "boolean",
+      "description": "Written by a pipeline bundle (cuflynx-generate-pipeline): run the simulation."
+    },
+    "do_calibration": {
+      "type": "boolean",
+      "description": "Written by a pipeline bundle: run the calibration."
+    },
+    "model_file": {
+      "type": "string",
+      "description": "Written by a pipeline bundle: the model file name inside it."
+    },
+    "plot_predictions": {
+      "type": "boolean",
+      "description": "cuflynx-plot also plots the prediction items. Default true.",
+      "default": true
+    },
+    "one_rank": {
+      "type": "boolean",
+      "description": "Set by the OMEX analysis script to whether only one MPI rank runs."
+    },
+    "override_best_param_vals_for_ia": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "number"
+      },
+      "description": "Parameter values the identifiability analysis uses in place of the calibration's best fit."
+    },
+    "obs_data_dict": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "An obs_data held in memory in place of the file. Built in code; the same structure as an obs_data.json (see obs_data.schema.json)."
+    },
+    "params_for_id": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "description": "params_for_id entries held in memory in place of the file. Built in code."
+    },
+    "joint_priors": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "description": "Joint prior distributions over several parameters. Set in code by the calibration workflow runner; not a YAML-serialisable value in general."
+    },
+    "calibrated_entries": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "description": "The params_for_id entries to calibrate while the others are held. Set by the calibration workflow runner; refused with do_uq or do_ia. Derived."
+    },
+    "identifiability_analysis_options": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Listed as a known key but not read (the call that used it is commented out); ia_options is read."
+    },
+    "MaximumNumberOfSteps": {
+      "type": "integer",
+      "description": "Legacy top-level key listed as known; solver_info.MaximumNumberOfSteps is what is read."
+    },
+    "max_num_steps": {
+      "type": "integer",
+      "description": "Legacy top-level key listed as known; read from solver_info."
+    },
+    "max_step": {
+      "type": "number",
+      "description": "Legacy top-level key listed as known; read from solver_info."
+    },
+    "method": {
+      "type": "string",
+      "description": "Legacy top-level key listed as known; the method is solver_info.method."
+    },
+    "num_samples": {
+      "type": "integer",
+      "description": "Legacy top-level key listed as known; sa_options.num_samples is read."
+    },
+    "sample_type": {
+      "type": "string",
+      "description": "Legacy top-level key listed as known; sa_options.sample_type is read."
+    },
+    "output_dir": {
+      "type": "string",
+      "description": "Legacy top-level key listed as known and not read here."
+    },
+    "user_inputs_path": {
+      "type": "string",
+      "description": "Derived: absolute path of the file the config was read from."
+    },
+    "model_path": {
+      "type": "string",
+      "description": "Derived: the model file the run uses."
+    },
+    "uncalibrated_model_path": {
+      "type": "string",
+      "description": "Derived: the generated model before calibrated values."
+    },
+    "generated_models_subdir": {
+      "type": "string",
+      "description": "Derived: <generated_models_dir>/<file_prefix>[_<obs>]."
+    },
+    "param_id_output_dir_abs_path": {
+      "type": "string",
+      "description": "Derived: the calibration output directory of a regeneration with fitted parameters."
+    },
+    "parameters_csv_abs_path": {
+      "type": "string",
+      "description": "Derived: the parameters file path (named csv for history; it is the JSON)."
+    },
+    "vessels_csv_abs_path": {
+      "type": "string",
+      "description": "Derived: path of the module array file."
+    },
+    "vessels_0d_csv_abs_path": {
+      "type": "string",
+      "description": "Derived: path of the 0D part of a split module array."
+    },
+    "vessels_1d_csv_abs_path": {
+      "type": "string",
+      "description": "Derived: path of the 1D part of a split module array."
+    },
+    "params_for_id_path": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Derived: path of the params_for_id file, null when it does not exist."
+    },
+    "file_prefix_0d": {
+      "type": "string",
+      "description": "Derived: <file_prefix>_0d, for a coupled cpp model."
+    },
+    "file_prefix_1d": {
+      "type": "string",
+      "description": "Derived: <file_prefix>_1d, for a coupled cpp model."
+    },
+    "optimiser_options": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Settings of the calibration method: the keys each param_id_method reads (PARAM_ID_METHODS), listed here as one set. The block is open (a method ignores keys it does not read, and cost_type is not in the registry), except sigma0, which was removed and is refused. An optimiser option written at the top level is refused with a pointer here. Initial values x0 come from the parameters file.",
+      "properties": {
+        "num_calls_to_function": {
+          "description": "Evaluation budget: maximum number of cost-function calls. Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "cost_convergence": {
+          "description": "Stop once the cost drops below this value. Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "type": "number",
+          "default": 0.0001
+        },
+        "max_patience": {
+          "description": "Stop after this many generations without an improvement in cost. Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "type": "integer",
+          "default": 10
+        },
+        "use_relative_cost_tolerance": {
+          "description": "Genetic algorithm: also count a generation as stalled when the *fractional* change in cost falls below relative_cost_tolerance, not only when the absolute change falls below cost_convergence. Useful when the objective is large in magnitude (e.g. a log posterior), where an absolute threshold never trips. Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "type": "boolean",
+          "default": false
+        },
+        "relative_cost_tolerance": {
+          "description": "Genetic algorithm: the fractional cost change below which a generation counts as stalled. Only read when use_relative_cost_tolerance is true. Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "type": "number",
+          "default": 0.001
+        },
+        "num_elite": {
+          "description": "Genetic algorithm: top individuals carried over unchanged each generation (elitism). Reduced to 4 when DEBUG is on. Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "type": "integer",
+          "default": 12
+        },
+        "num_survivors": {
+          "description": "Genetic algorithm: individuals that survive to reproduce each generation. Reduced to 6 when DEBUG is on. Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "type": "integer",
+          "default": 48
+        },
+        "num_mutations_per_survivor": {
+          "description": "Genetic algorithm: mutated offspring generated per survivor each generation. Reduced to 2 when DEBUG is on. Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "type": "integer",
+          "default": 12
+        },
+        "num_cross_breed": {
+          "description": "Genetic algorithm: cross-bred (recombined) offspring per generation. Reduced to 10 when DEBUG is on. Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "type": "integer",
+          "default": 120
+        },
+        "seed": {
+          "description": "Random seed. Omitted, the search is unseeded and two runs of the same configuration differ; set, two runs at the same MPI rank count draw the same candidates. Note the search is still not rank-independent: CMA-ES sizes its population from the rank count too, so above a few ranks the candidates change. Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "objective_function": {
+          "description": "Genetic algorithm: what to minimise. 'cost' is the weighted cost function; 'likelihood' is the negative log posterior (log likelihood + log prior). Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "enum": [
+            "cost",
+            "likelihood"
+          ],
+          "default": "cost"
+        },
+        "num_starts": {
+          "description": "Number of L-BFGS-B starts scattered across the parameter box (defaults to 4 when DEBUG is on). Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "type": "integer",
+          "default": 10
+        },
+        "start_sampling": {
+          "description": "How the start points are sampled across the parameter box. Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "enum": [
+            "sobol",
+            "latin_hypercube",
+            "random"
+          ],
+          "default": "sobol"
+        },
+        "include_init_point": {
+          "description": "Include the parameters-CSV x0 as one of the starts. Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "type": "boolean",
+          "default": true
+        },
+        "fd_step": {
+          "description": "Finite-difference step used when no AD gradient is available. Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "type": "number",
+          "default": 0.0001
+        },
+        "no_new_starts_on_convergence": {
+          "description": "Stop launching new starts once one has converged. Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "type": "boolean",
+          "default": true
+        },
+        "convergence_cluster_tol_frac": {
+          "description": "Fraction of each parameter range within which two minima are treated as the same cluster. Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "type": "number",
+          "default": 0.02
+        },
+        "cost_type": {
+          "type": "string",
+          "description": "Name of the cost function, from the cost-function registry (libcuflynx.funcs.cost_funcs_user plus any cost_funcs_external_path). The shipped user_inputs.yaml uses gaussian_MLE."
+        },
+        "sigma0": false
+      }
+    },
+    "debug_optimiser_options": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Replaces keys of optimiser_options when DEBUG is true. Same keys as optimiser_options.",
+      "properties": {
+        "num_calls_to_function": {
+          "description": "Evaluation budget: maximum number of cost-function calls. Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "cost_convergence": {
+          "description": "Stop once the cost drops below this value. Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "type": "number",
+          "default": 0.0001
+        },
+        "max_patience": {
+          "description": "Stop after this many generations without an improvement in cost. Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "type": "integer",
+          "default": 10
+        },
+        "use_relative_cost_tolerance": {
+          "description": "Genetic algorithm: also count a generation as stalled when the *fractional* change in cost falls below relative_cost_tolerance, not only when the absolute change falls below cost_convergence. Useful when the objective is large in magnitude (e.g. a log posterior), where an absolute threshold never trips. Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "type": "boolean",
+          "default": false
+        },
+        "relative_cost_tolerance": {
+          "description": "Genetic algorithm: the fractional cost change below which a generation counts as stalled. Only read when use_relative_cost_tolerance is true. Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "type": "number",
+          "default": 0.001
+        },
+        "num_elite": {
+          "description": "Genetic algorithm: top individuals carried over unchanged each generation (elitism). Reduced to 4 when DEBUG is on. Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "type": "integer",
+          "default": 12
+        },
+        "num_survivors": {
+          "description": "Genetic algorithm: individuals that survive to reproduce each generation. Reduced to 6 when DEBUG is on. Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "type": "integer",
+          "default": 48
+        },
+        "num_mutations_per_survivor": {
+          "description": "Genetic algorithm: mutated offspring generated per survivor each generation. Reduced to 2 when DEBUG is on. Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "type": "integer",
+          "default": 12
+        },
+        "num_cross_breed": {
+          "description": "Genetic algorithm: cross-bred (recombined) offspring per generation. Reduced to 10 when DEBUG is on. Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "type": "integer",
+          "default": 120
+        },
+        "seed": {
+          "description": "Random seed. Omitted, the search is unseeded and two runs of the same configuration differ; set, two runs at the same MPI rank count draw the same candidates. Note the search is still not rank-independent: CMA-ES sizes its population from the rank count too, so above a few ranks the candidates change. Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "objective_function": {
+          "description": "Genetic algorithm: what to minimise. 'cost' is the weighted cost function; 'likelihood' is the negative log posterior (log likelihood + log prior). Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "enum": [
+            "cost",
+            "likelihood"
+          ],
+          "default": "cost"
+        },
+        "num_starts": {
+          "description": "Number of L-BFGS-B starts scattered across the parameter box (defaults to 4 when DEBUG is on). Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "type": "integer",
+          "default": 10
+        },
+        "start_sampling": {
+          "description": "How the start points are sampled across the parameter box. Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "enum": [
+            "sobol",
+            "latin_hypercube",
+            "random"
+          ],
+          "default": "sobol"
+        },
+        "include_init_point": {
+          "description": "Include the parameters-CSV x0 as one of the starts. Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "type": "boolean",
+          "default": true
+        },
+        "fd_step": {
+          "description": "Finite-difference step used when no AD gradient is available. Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "type": "number",
+          "default": 0.0001
+        },
+        "no_new_starts_on_convergence": {
+          "description": "Stop launching new starts once one has converged. Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "type": "boolean",
+          "default": true
+        },
+        "convergence_cluster_tol_frac": {
+          "description": "Fraction of each parameter range within which two minima are treated as the same cluster. Read only by some param_id_methods (see PARAM_ID_METHODS in PrimitiveParsers.py).",
+          "type": "number",
+          "default": 0.02
+        },
+        "cost_type": {
+          "type": "string",
+          "description": "Name of the cost function, from the cost-function registry (libcuflynx.funcs.cost_funcs_user plus any cost_funcs_external_path). The shipped user_inputs.yaml uses gaussian_MLE."
+        },
+        "sigma0": false
+      }
+    },
+    "UQ_options": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Uncertainty-quantification settings (ANALYSIS_OPTIONS uq). Open. Defaults per key are listed; a missing block is read as {}.",
+      "properties": {
+        "method": {
+          "description": "Uncertainty-quantification method. 'mcmc' samples the posterior from the best fit; 'laplace' approximates it there by a Gaussian from the Hessian of the cost (ia_options configure that), without sampling.",
+          "enum": [
+            "mcmc",
+            "laplace"
+          ],
+          "default": "mcmc"
+        },
+        "library": {
+          "description": "Sampler backend for method=mcmc. emcee is the built-in affine invariant ensemble sampler; pymc adds Metropolis and sequential Monte Carlo and needs the optional [uq] extra. Read only by method(s): mcmc.",
+          "enum": [
+            "emcee",
+            "pymc"
+          ],
+          "default": "emcee"
+        },
+        "num_steps": {
+          "description": "Number of MCMC steps per walker. Read only by method(s): mcmc.",
+          "type": "integer",
+          "default": 5000
+        },
+        "num_samples": {
+          "description": "method 'laplace' in a calibration workflow's uq step: the draws of the Gaussian it stores as its distribution (those outside the params_for_id bounds are dropped). Read only by method(s): laplace.",
+          "type": "integer",
+          "default": 2000
+        },
+        "posterior_predictive": {
+          "description": "A calibration workflow's uq step: after the MCMC or Laplace approximation, run the posterior predictive check (param_id.posterior_predictive): the model at posterior draws, and how often the data lies inside their intervals. Written in the step's posterior_predictive directory.",
+          "type": "boolean",
+          "default": true
+        },
+        "posterior_predictive_samples": {
+          "description": "The posterior draws the posterior predictive check simulates.",
+          "type": "integer",
+          "default": 100
+        },
+        "num_walkers": {
+          "description": "Number of ensemble walkers (defaults to 2 * number of parameters). Read only by method(s): mcmc.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "burn_in": {
+          "description": "Samples discarded before the chain is used. A value below 1 is a fraction of num_steps; 1 or above is a number of steps. Read only by method(s): mcmc.",
+          "type": "number",
+          "default": 0.5
+        },
+        "num_tune": {
+          "description": "Tuning (warm-up) draws the pymc backend discards before sampling. Ignored by emcee, which tunes as it goes. These are on top of num_steps, so 1000 tune plus 500 draws is 1500 iterations. Read only by method(s): mcmc.",
+          "type": "integer",
+          "default": 1000
+        },
+        "pymc_method": {
+          "description": "pyMC sampling algorithm: 'mcmc' is Metropolis, 'smc' is sequential Monte Carlo, which can cross a low-probability region between modes that Metropolis gets stuck on one side of. Ignored by emcee. Read only by method(s): mcmc.",
+          "enum": [
+            "mcmc",
+            "smc"
+          ],
+          "default": "mcmc"
+        },
+        "chain_save_every": {
+          "description": "Steps between writes of the partial chain to mcmc_chain.npy, so a running chain can be watched and a cancelled one is not lost. 0 saves only at the end, which a very wide chain on a slow shared filesystem may prefer. Under pymc it counts post-tuning draws and the partial chain holds rank 0's draws so far as a single walker; pymc_method 'smc' has no per-draw hook, so it saves only at the end whatever this is set to. Read only by method(s): mcmc.",
+          "type": "integer",
+          "default": 50
+        },
+        "cost_type": {
+          "type": "string",
+          "description": "Name of the cost (log-likelihood) function, from the cost-function registry; the shipped file uses gaussian_MLE."
+        },
+        "cost_convergence": {
+          "type": "number",
+          "description": "Convergence tolerance, as in optimiser_options. Carried in the shipped file."
+        }
+      }
+    },
+    "debug_UQ_options": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Replaces UQ_options when DEBUG is true. Same keys.",
+      "properties": {
+        "method": {
+          "description": "Uncertainty-quantification method. 'mcmc' samples the posterior from the best fit; 'laplace' approximates it there by a Gaussian from the Hessian of the cost (ia_options configure that), without sampling.",
+          "enum": [
+            "mcmc",
+            "laplace"
+          ],
+          "default": "mcmc"
+        },
+        "library": {
+          "description": "Sampler backend for method=mcmc. emcee is the built-in affine invariant ensemble sampler; pymc adds Metropolis and sequential Monte Carlo and needs the optional [uq] extra. Read only by method(s): mcmc.",
+          "enum": [
+            "emcee",
+            "pymc"
+          ],
+          "default": "emcee"
+        },
+        "num_steps": {
+          "description": "Number of MCMC steps per walker. Read only by method(s): mcmc.",
+          "type": "integer",
+          "default": 5000
+        },
+        "num_samples": {
+          "description": "method 'laplace' in a calibration workflow's uq step: the draws of the Gaussian it stores as its distribution (those outside the params_for_id bounds are dropped). Read only by method(s): laplace.",
+          "type": "integer",
+          "default": 2000
+        },
+        "posterior_predictive": {
+          "description": "A calibration workflow's uq step: after the MCMC or Laplace approximation, run the posterior predictive check (param_id.posterior_predictive): the model at posterior draws, and how often the data lies inside their intervals. Written in the step's posterior_predictive directory.",
+          "type": "boolean",
+          "default": true
+        },
+        "posterior_predictive_samples": {
+          "description": "The posterior draws the posterior predictive check simulates.",
+          "type": "integer",
+          "default": 100
+        },
+        "num_walkers": {
+          "description": "Number of ensemble walkers (defaults to 2 * number of parameters). Read only by method(s): mcmc.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "burn_in": {
+          "description": "Samples discarded before the chain is used. A value below 1 is a fraction of num_steps; 1 or above is a number of steps. Read only by method(s): mcmc.",
+          "type": "number",
+          "default": 0.5
+        },
+        "num_tune": {
+          "description": "Tuning (warm-up) draws the pymc backend discards before sampling. Ignored by emcee, which tunes as it goes. These are on top of num_steps, so 1000 tune plus 500 draws is 1500 iterations. Read only by method(s): mcmc.",
+          "type": "integer",
+          "default": 1000
+        },
+        "pymc_method": {
+          "description": "pyMC sampling algorithm: 'mcmc' is Metropolis, 'smc' is sequential Monte Carlo, which can cross a low-probability region between modes that Metropolis gets stuck on one side of. Ignored by emcee. Read only by method(s): mcmc.",
+          "enum": [
+            "mcmc",
+            "smc"
+          ],
+          "default": "mcmc"
+        },
+        "chain_save_every": {
+          "description": "Steps between writes of the partial chain to mcmc_chain.npy, so a running chain can be watched and a cancelled one is not lost. 0 saves only at the end, which a very wide chain on a slow shared filesystem may prefer. Under pymc it counts post-tuning draws and the partial chain holds rank 0's draws so far as a single walker; pymc_method 'smc' has no per-draw hook, so it saves only at the end whatever this is set to. Read only by method(s): mcmc.",
+          "type": "integer",
+          "default": 50
+        },
+        "cost_type": {
+          "type": "string",
+          "description": "Name of the cost (log-likelihood) function, from the cost-function registry; the shipped file uses gaussian_MLE."
+        },
+        "cost_convergence": {
+          "type": "number",
+          "description": "Convergence tolerance, as in optimiser_options. Carried in the shipped file."
+        }
+      }
+    },
+    "sa_options": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Sensitivity-analysis settings (ANALYSIS_OPTIONS sensitivity_analysis). Open. Absent, it is filled with method sobol, 32 samples, saltelli.",
+      "properties": {
+        "method": {
+          "description": "Sensitivity method: global variance-based Sobol indices, or \"local\" derivative-based sensitivities (see gradient_method for which backends can produce them).",
+          "enum": [
+            "sobol",
+            "local"
+          ],
+          "default": "sobol"
+        },
+        "gradient_method": {
+          "description": "For method \"local\": how to differentiate. \"auto\" picks the backend's own analytic arm and fails where there is none; \"AD\" is the exact CasADi jacobian (casadi_python); \"FSA\" is Myokit CVODES forward sensitivities (cellml + CVODE_myokit + do_ad); \"FD\" is central finite differences, which works on any backend that runs a forward simulation, at 2M simulations for M parameters. Read only by method(s): local.",
+          "enum": [
+            "auto",
+            "AD",
+            "FSA",
+            "FD"
+          ],
+          "default": "auto"
+        },
+        "fd_rel_step": {
+          "description": "For method \"local\" with gradient_method \"FD\": the finite-difference step, relative to each parameter. Too large and it measures curvature rather than the derivative; too small and solver noise dominates. Read only by method(s): local.",
+          "type": "number",
+          "default": 0.001
+        },
+        "sample_type": {
+          "description": "SALib sampling scheme: saltelli or sobol. Read only by method(s): sobol.",
+          "enum": [
+            "saltelli",
+            "sobol"
+          ],
+          "default": "saltelli"
+        },
+        "num_samples": {
+          "description": "Base sample count; the actual number of runs is num_samples*(2M+2) for Sobol, where M is the number of parameters. Read only by method(s): sobol.",
+          "type": "integer",
+          "default": 32
+        },
+        "jacobian_points": {
+          "description": "For method \"sobol\": how many of the Saltelli base points the run also takes local derivatives at, for a \"pca\" parameter reduction's redundancy_check. 0 skips them. Read only by method(s): sobol.",
+          "type": "integer",
+          "default": 8
+        },
+        "jacobian_location": {
+          "description": "Where the local derivatives are taken: at jacobian_points base points, or at the centre of the box only. Read only by method(s): sobol.",
+          "enum": [
+            "base_points",
+            "centre"
+          ],
+          "default": "base_points"
+        },
+        "jacobian_scheme": {
+          "description": "central (2 runs per parameter and point) or forward (1) differences. Read only by method(s): sobol.",
+          "enum": [
+            "central",
+            "forward"
+          ],
+          "default": "central"
+        },
+        "jacobian_step": {
+          "description": "The difference step: in ln(parameter), or, for bounds that straddle 0, as a fraction of the range. Read only by method(s): sobol.",
+          "type": "number",
+          "default": 0.01
+        },
+        "jacobian_check_steps": {
+          "description": "Also take the derivatives with half the step (twice the runs), so a reduction can leave out points where they disagree (redundancy_converged_only). Set false, with redundancy_converged_only: false, to halve the derivative runs. Read only by method(s): sobol.",
+          "type": "boolean",
+          "default": true
+        },
+        "include_prediction_items": {
+          "description": "Also report the sensitivity of the obs_data prediction_items that are scalar features, as extra outputs labelled by their data_item_name: an item with an operation and data_type constant, or no data and a reducing operation such as max. The others (no operation, or a series) are skipped with a warning naming them. A feature measured in an experiment with no data_items makes the SA simulate that experiment too. With use_emulator, the emulator must have been trained with emulator_settings.include_prediction_items.",
+          "type": "boolean",
+          "default": false
+        },
+        "output_dir": {
+          "type": "string",
+          "description": "Where the sensitivity results go. A relative path is taken from the study's sensitivity directory (<param_id_output_dir>/sensitivity) or from sensitivity_outputs/. Default: <file_prefix>_SA_results under that directory."
+        }
+      }
+    },
+    "param_reduction_options": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Parameter reduction after a Sobol analysis (ANALYSIS_OPTIONS param_reduction). Open; method defaults to pca.",
+      "properties": {
+        "method": {
+          "description": "How to choose the parameters to calibrate from a Sobol analysis, or \"manual\": the parameters named in \"parameters\", chosen by hand for the \"reason\" given, with no Sobol analysis read. \"pca\": PCA of the Sobol outputs (scaled by their obs_data std and weight), Sobol indices of each mode, then one parameter per mode that moves the data by more than its noise, largest mode first. \"sobol\": the n_params parameters with the highest index over the outputs, by criterion.",
+          "enum": [
+            "pca",
+            "sobol",
+            "manual"
+          ],
+          "default": "pca"
+        },
+        "n_params": {
+          "description": "How many parameters to keep. For \"pca\" at most this many (default: one per informative mode); \"sobol\" needs it. Read only by method(s): pca, sobol.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "index_type": {
+          "description": "Rank by total (ST) or first-order (S1) Sobol indices. Read only by method(s): pca, sobol.",
+          "enum": [
+            "ST",
+            "S1"
+          ],
+          "default": "ST"
+        },
+        "criterion": {
+          "description": "For \"sobol\": a parameter's score over the outputs, the max or the mean of its index. Read only by method(s): sobol.",
+          "enum": [
+            "max",
+            "mean"
+          ],
+          "default": "max"
+        },
+        "threshold": {
+          "description": "For \"sobol\": parameters scoring below it are dropped. Read only by method(s): sobol.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "min_mode_std": {
+          "description": "For \"pca\": a mode is informative when its standard deviation over the Sobol samples is at least this many obs_data stds. Below it, the mode moves the data by less than the noise. The samples fill the whole prior box, so this is a global, prior-wide measure, not local to the fit. Read only by method(s): pca.",
+          "type": "number",
+          "default": 1.0
+        },
+        "variance_fraction": {
+          "description": "For \"pca\": only the leading modes that together explain this fraction of the scaled output variance are considered. The default 1 is no relative cut: every mode above min_mode_std counts. A smaller value ignores the noise, so it can drop a small mode the data resolve. Read only by method(s): pca.",
+          "type": "number",
+          "default": 1.0
+        },
+        "min_index": {
+          "description": "For \"pca\": with redundancy_check, a parameter whose largest index over the informative modes is below this is not a candidate. Without it, a mode whose largest index among the parameters not yet kept is below this is skipped; no free parameter drives it. Read only by method(s): pca.",
+          "type": "number",
+          "default": 0.05
+        },
+        "redundancy_check": {
+          "description": "For \"pca\": keep a parameter only if its effect on the informative modes over its prior range, after removing what the parameters already kept explain, is at least min_mode_std noise stds. The effects come from the local derivatives the Sobol run saves at sa_options.jacobian_points of its base points. Parameters that move the data the same way (a product, a ratio, a scaling symmetry) are then kept once. Off: one parameter per informative mode, which does not reduce when the outputs are a time course with more modes than parameters. Read only by method(s): pca.",
+          "type": "boolean",
+          "default": true
+        },
+        "redundancy_statistic": {
+          "description": "For \"pca\" with redundancy_check: how a parameter's unexplained effect at the Jacobian points is summarised: rms (any point where it is unexplained counts) or median (most points must agree). Read only by method(s): pca.",
+          "enum": [
+            "rms",
+            "median"
+          ],
+          "default": "median"
+        },
+        "redundancy_converged_only": {
+          "description": "For \"pca\" with redundancy_check: leave out Jacobian points where the derivatives at the step and half of it differ by more than redundancy_convergence_tol. Needs sa_options.jacobian_check_steps. Read only by method(s): pca.",
+          "type": "boolean",
+          "default": true
+        },
+        "redundancy_convergence_tol": {
+          "description": "For redundancy_converged_only: the largest change between the two steps, relative to the effect (or to min_mode_std, if larger). Read only by method(s): pca.",
+          "type": "number",
+          "default": 0.1
+        },
+        "parameters": {
+          "description": "For \"manual\" (which needs it): the parameters to keep, each named as its params_for_id entry is labelled (\"heart/E_lv_A\"; a grouped entry's names joined by \"+\"; a modifier's name). Read only by method(s): manual.",
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "reason": {
+          "description": "For \"manual\" (which needs it): why these parameters were chosen. Read only by method(s): manual.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sensitivity_dir": {
+          "description": "The Sobol run to read (its output_dir). Default: sa_options.output_dir. In a calibration workflow, the sensitivity_from step's.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "output_dir": {
+          "description": "Where reduced_params_for_id.json and the reduction's report go. Default: <sensitivity_dir>/param_reduction. A relative path is under sensitivity_dir.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "ia_options": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Identifiability-analysis settings (ANALYSIS_OPTIONS identifiability_analysis). Open; method defaults to Laplace. Other keys read by the code: output_dir, num_samples, sample_type.",
+      "properties": {
+        "method": {
+          "description": "Identifiability method: Laplace approximation or profile likelihood.",
+          "enum": [
+            "Laplace",
+            "profile_likelihood"
+          ],
+          "default": "Laplace"
+        },
+        "gradient_source": {
+          "description": "Source for the Laplace Hessian: FD (finite-difference sub_method), AD (exact CasADi, casadi_python), or FSA (Myokit CVODES Fisher information, cellml + CVODE_myokit). See gradient_sources(model_type, solver) for what the current model supports. Read only by method(s): Laplace.",
+          "enum": [
+            "FD",
+            "AD",
+            "FSA"
+          ],
+          "default": "FD"
+        },
+        "sub_method": {
+          "description": "Finite-difference Hessian method for the Laplace approximation (used when gradient_source is FD). Read only by method(s): Laplace.",
+          "enum": [
+            "parabola_fit",
+            "numdifftools_finite_diff"
+          ],
+          "default": "parabola_fit"
+        },
+        "num_points": {
+          "description": "Profile likelihood: held values per parameter sweep (>= 2). Each is a full re-calibration of the other parameters. Read only by method(s): profile_likelihood.",
+          "type": "integer",
+          "default": 50
+        },
+        "range_factor": {
+          "description": "Profile likelihood: sweep half-width either side of the best fit, as a fraction of the parameter's [min, max] range (0 < x <= 1). The sweep is clipped to [min, max]. Read only by method(s): profile_likelihood.",
+          "type": "number",
+          "default": 0.2
+        },
+        "optimiser_options": {
+          "description": "Profile likelihood: optimiser_options merged over the calibration's for each re-calibration, e.g. a smaller num_calls_to_function. Read only by method(s): profile_likelihood.",
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      }
+    },
+    "emulator_settings": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Emulator settings (ANALYSIS_OPTIONS emulation). Open; the parser fills the defaults of the listed keys. min_r2, out_of_bounds and fd_rel_step are also read when an emulator is used.",
+      "properties": {
+        "emulator_dir": {
+          "description": "Directory holding the trained emulator. Defaults to <param_id_output_dir>/emulators/<file_prefix>_<obs_prefix>. A relative one is taken from the folder of the yaml user_inputs_path_override names.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model_serialiser": {
+          "description": "How the fitted emulator is pickled: auto (joblib, then cloudpickle, then dill, until one works), or one of those named outright. Change it if training fails with \"cannot pickle\" while saving.",
+          "enum": [
+            "auto",
+            "joblib",
+            "cloudpickle",
+            "dill"
+          ],
+          "default": "auto"
+        },
+        "models": {
+          "description": "Which emulators to fit and compare: \"default\" for autoemulate's default set, \"all\" for every registered one, or a comma-separated list of names (see emulator_model_names()).",
+          "type": "string",
+          "default": "default"
+        },
+        "num_train_samples": {
+          "description": "Number of simulations run to build the training set. This is the up-front cost the emulator has to earn back.",
+          "type": "integer",
+          "default": 128
+        },
+        "reuse_samples": {
+          "description": "Refit using the design and simulated features already saved in emulator_dir (training_data.npz) instead of running the simulations again: the setting for trying a different \"models\", test_fraction, n_iter, n_splits, min_r2 or random_seed without paying for the truth-model runs a second time. It runs no new simulations, so num_train_samples, sample_type and log_scale_params are ignored -- the saved design is what gets fitted, however many points it holds -- and it needs a previous training run in emulator_dir, so the first run must have reuse_samples false. Refused when the parameter bounds, obs_data, protocol or model have changed since those samples were simulated: retrain with reuse_samples false instead.",
+          "type": "boolean",
+          "default": false
+        },
+        "sample_type": {
+          "description": "Design of experiments over the params_for_id box. Same vocabulary as optimiser_options.start_sampling.",
+          "enum": [
+            "sobol",
+            "latin_hypercube",
+            "random"
+          ],
+          "default": "sobol"
+        },
+        "num_stages": {
+          "description": "How many sampling stages the design is drawn in. 1 (the default) is the single-stage design described by sample_type, and nothing changes. Above 1, num_train_samples is split by frac_per_stage and each share is drawn with its own method_per_stage entry -- which is what lets a later stage place its points using the features the earlier stages actually returned, instead of over the box in ignorance of the response.",
+          "type": "integer",
+          "default": 1
+        },
+        "frac_per_stage": {
+          "description": "Share of num_train_samples for each stage, as a list or a comma-separated string with one entry per stage, adding up to 1 (e.g. \"0.6,0.4\"). Defaults to an even split.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "method_per_stage": {
+          "description": "How each stage draws its points, one entry per stage (e.g. \"sobol,gradient_weighted\"). sobol, latin_hypercube and random spread points over the box; gradient_weighted and error_weighted place them using what the earlier stages simulated, and so cannot come first. Defaults to sample_type for the first stage and gradient_weighted for the rest. gradient_weighted draws between the pairs of neighbouring samples whose features differ most, which resolves a threshold an even design straddles -- a neuron that only fires above a rheobase, say. error_weighted cross-validates a cheap radial-basis surrogate over the samples so far, interpolates its error across the whole box, and draws against that, so it can propose points nowhere near an existing sample and does not need the response to be steep to find it hard. Both can only sharpen structure an earlier stage already found, so leave the first stage big enough to find it. Note that clustering points across a discontinuity helps a model that can represent one (a forest, or the classifier half of a two_phase emulator) and HURTS a smooth global fit, which rings around the jump -- so match the stage to the emulator in models.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "weight_per_stage": {
+          "description": "How strongly each stage follows its own scores, as a list, a comma-separated string, or one value for every stage. 0 ignores them and makes the stage a plain random top-up; 0.5 spreads half the probability uniformly and distributes half by score; 1 (the default) draws in proportion to the scores; above 1 raises them to that power, concentrating harder on the worst regions and covering fewer of them. Ignored by the space-filling methods, which have no scores.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "log_scale_params": {
+          "description": "Space the design logarithmically in each parameter. Worth setting when a bound spans decades; requires every min to be positive.",
+          "type": "boolean",
+          "default": false
+        },
+        "random_seed": {
+          "description": "Seed for the design and the fit, so a training run is repeatable.",
+          "type": "integer",
+          "default": 0
+        },
+        "test_fraction": {
+          "description": "Fraction of the design held out and never trained on, which is what the reported R2/RMSE are measured against.",
+          "type": "number",
+          "default": 0.2
+        },
+        "n_splits": {
+          "description": "Cross-validation folds autoemulate uses when comparing emulators.",
+          "type": "integer",
+          "default": 5
+        },
+        "n_iter": {
+          "description": "Hyper-parameter settings sampled per emulator during tuning.",
+          "type": "integer",
+          "default": 10
+        },
+        "classifier_n_iter": {
+          "description": "Configurations tried per classifier in a two-phase or multi-phase emulator, scored by cross-validated log loss. 1 means sklearn defaults only, as before.",
+          "type": "integer",
+          "default": 4
+        },
+        "tuning_metric": {
+          "description": "Metric the hyper-parameter search and the choice between emulator families are decided by. r2 is autoemulate's own default; cost weights each feature by 1/sigma from the obs_data, which is the scale the cost is denominated in.",
+          "enum": [
+            "r2",
+            "cost"
+          ],
+          "default": "r2"
+        },
+        "min_r2": {
+          "description": "Refuse to use an emulator whose worst held-out per-feature R2 is below this. Raise it for results you intend to publish.",
+          "type": "number",
+          "default": 0.9
+        },
+        "out_of_bounds": {
+          "description": "What to do when a parameter falls outside the box the emulator was trained in: refuse, warn and extrapolate, or clip to the box.",
+          "enum": [
+            "error",
+            "warn",
+            "clip"
+          ],
+          "default": "error"
+        },
+        "fd_rel_step": {
+          "description": "Relative step for the finite-difference gradient over the emulator, which is the only gradient source an emulator has.",
+          "type": "number",
+          "default": 0.001
+        },
+        "include_prediction_items": {
+          "description": "Also train the emulator on the obs_data prediction_items that are scalar features (an operation, and data_type constant or no data), so a sensitivity analysis with sa_options.include_prediction_items can use it. The others (no operation, or a series) are skipped with a warning naming them. Calibration with the emulator still fits the data_item features only.",
+          "type": "boolean",
+          "default": false
+        }
+      }
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "file_prefix"
+      ]
+    },
+    {
+      "required": [
+        "module_array_path"
+      ]
+    }
+  ]
+}

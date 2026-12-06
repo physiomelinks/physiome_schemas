@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "study_name": "demo",
+  "file_prefix": "demo",
+  "user_inputs": "inputs/user_inputs/2026-12-06_125023/user_inputs.yaml",
+  "model": "demo_calibrated.cellml",
+  "base_model": "inputs/model/2026-12-06_125023/model.cellml",
+  "obs_data": "inputs/obs_data/2026-12-06_125023/obs.json",
+  "params_for_id": "inputs/params_for_id/2026-12-06_125023/params_for_id.json",
+  "user_funcs": {
+    "operation": "inputs/funcs/2026-12-06_125023/ops.py"
+  },
+  "system": {
+    "module_array": "inputs/system/2026-12-06_125024/demo_module_array.json",
+    "parameters": "inputs/system/2026-12-06_125024/demo_parameters.json",
+    "use_builtin_modules": true
+  },
+  "solver_info": {
+    "MaximumStep": 0.0001,
+    "solver": "CVODE_myokit",
+    "dt": 0.01
+  },
+  "pre_time": 100,
+  "sim_time": 10,
+  "runs": [
+    {
+      "dir": "mcmc_demo_obs",
+      "method": "mcmc",
+      "status": "finished",
+      "obs_data": "inputs/obs_data/2026-12-06_125023/obs.json",
+      "analyses": [
+        "mcmc"
+      ],
+      "updated": "2026-12-06T12:50:24"
+    },
+    {
+      "dir": "CMA-ES_demo_obs",
+      "method": "CMA-ES",
+      "status": "finished",
+      "obs_data": "inputs/obs_data/2026-12-06_125023/obs.json",
+      "analyses": [
+        "CMA-ES"
+      ],
+      "updated": "2026-12-06T12:50:24"
+    }
+  ],
+  "yaml_inputs": {
+    "inputs/user_inputs/2026-12-06_125023/user_inputs.yaml": {
+      "base_model": "inputs/model/2026-12-06_125023/model.cellml",
+      "obs_data": "inputs/obs_data/2026-12-06_125023/obs.json",
+      "params_for_id": "inputs/params_for_id/2026-12-06_125023/params_for_id.json",
+      "user_funcs": {
+        "operation": "inputs/funcs/2026-12-06_125023/ops.py"
+      },
+      "system": {
+        "module_array": "inputs/system/2026-12-06_125024/demo_module_array.json",
+        "parameters": "inputs/system/2026-12-06_125024/demo_parameters.json",
+        "use_builtin_modules": true
+      }
+    }
+  },
+  "updated": "2026-12-06T12:50:24",
+  "libcuflynx_version": "0.4.1",
+  "sensitivity": [
+    {
+      "dir": "/path/to/elsewhere",
+      "method": "sobol",
+      "outside": true,
+      "obs_data": "inputs/obs_data/2026-12-06_125023/obs.json",
+      "analyses": [
+        "sobol"
+      ],
+      "updated": "2026-12-06T12:50:24"
+    },
+    {
+      "dir": "sensitivity/sobol",
+      "method": "local",
+      "obs_data": "inputs/obs_data/2026-12-06_125023/obs.json",
+      "analyses": [
+        "sobol",
+        "local"
+      ],
+      "updated": "2026-12-06T12:50:24"
+    }
+  ],
+  "emulator": "inputs/emulator/2026-12-06_125024/emu",
+  "workflow": {
+    "name": "demo_wf",
+    "file": "demo_wf.json",
+    "source": "inputs/user_inputs/2026-12-06_125023/user_inputs.yaml",
+    "result": null,
+    "complete": false,
+    "target": {
+      "model": {
+        "module_array": "inputs/system/2026-12-06_125024/demo_module_array.json",
+        "parameters": "inputs/system/2026-12-06_125024/demo_parameters.json"
+      },
+      "calibrated_parameters": null,
+      "generated_model": null
+    },
+    "steps": [
+      {
+        "id": "cal",
+        "kind": "calibration",
+        "model": {
+          "module_type": "heart",
+          "version": "v1",
+          "parameterisation": "default"
+        },
+        "obs_data": "inputs/obs_data/2026-12-06_125023/obs.json",
+        "params_for_id": "inputs/params_for_id/2026-12-06_125023/params_for_id.json",
+        "place": "",
+        "status": "not_run",
+        "run": null,
+        "outputs": null,
+        "manifest": null,
+        "fixed_from": [],
+        "priors_from": []
+      },
+      {
+        "id": "sa",
+        "kind": "sensitivity",
+        "model": null,
+        "obs_data": null,
+        "params_for_id": null,
+        "place": "",
+        "status": "not_run",
+        "run": null,
+        "outputs": null,
+        "manifest": null,
+        "fixed_from": [],
+        "priors_from": [],
+        "result_from": [
+          "cal"
+        ]
+      }
+    ]
+  }
+}

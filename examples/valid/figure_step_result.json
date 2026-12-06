@@ -1,0 +1,38 @@
+{
+ "step": "fig",
+ "step_dir": "/path/to/study/run/fig",
+ "kind": "figure",
+ "status": "done",
+ "model": null,
+ "place": "",
+ "started": "2026-12-06T12:51:57",
+ "finished": "2026-12-06T12:51:57",
+ "duration_s": 0.002,
+ "calibrated": [],
+ "fixed": [],
+ "inputs": {
+  "settings": {
+   "path": "/path/to/study/wf/calibration_workflow.json",
+   "sha256": "9761066ac5dac2bef8e718da9ac66d5a832866b2fc1eace68f598d0ca98ee288"
+  },
+  "script": {
+   "path": "/path/to/study/figs/draw.py",
+   "sha256": "2684b257ec0ad4e1bc36c5a6a8d8ed11ad8babe349100affabfbbcf4d4d04d55"
+  }
+ },
+ "function": "draw.py:draw",
+ "figure_inputs": {
+  "fit": {
+   "kind": "values",
+   "step": "fit_a"
+  },
+  "curve": {
+   "kind": "sweep",
+   "step": "once"
+  }
+ },
+ "figure_dir": "/path/to/study/run/fig/figure",
+ "figures": [
+  "/path/to/study/run/fig/figure/a.csv"
+ ]
+}

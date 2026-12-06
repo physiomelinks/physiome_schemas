@@ -1,0 +1,1412 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/physiomelinks/physiome_schemas/schemas/step_result.schema.json",
+  "title": "Calibration workflow step result (<run dir>/<step id>/step_result.json)",
+  "description": "What one step of a calibration workflow run recorded: written by the runner (calibration_workflow/runner.py run_step) when a step finishes, for every step kind including figure steps; read by the runner (to feed later steps, decide staleness and merge), by figure steps, the provenance graph, the methods text, the workflow builder and CUFLynx. The twelve keys in `required` are on every step; the others belong to a step kind, as the allOf says, and a key outside the kind is not written. The file has no schema_version. It is open (extra keys allowed): a kind may gain keys without any reader refusing the file, and the nested settings, solver_info and inp_data_dict hold user and solver keys. A file whose value records name their module \"vessel\" is the older form: the reader refuses it, and `cuflynx-upgrade workflow` converts it; this schema accepts only \"module\". Paths are absolute where the step ran (a reader rebases the ones under step_dir). A step that fails writes no file.",
+  "type": "object",
+  "required": [
+    "step",
+    "step_dir",
+    "kind",
+    "status",
+    "model",
+    "place",
+    "started",
+    "finished",
+    "duration_s",
+    "calibrated",
+    "fixed",
+    "inputs"
+  ],
+  "properties": {
+    "step": {
+      "type": "string",
+      "description": "The step's id; its folder under the run directory has this name."
+    },
+    "step_dir": {
+      "type": "string",
+      "description": "The step's folder when it was written. A reader moves every path under it onto the folder the file is in now (runner.py rebase_step_paths), so a moved, unzipped or cloned run reads its own files."
+    },
+    "kind": {
+      "enum": [
+        "calibration",
+        "sensitivity",
+        "reduction",
+        "emulation",
+        "identifiability",
+        "set",
+        "sweep",
+        "uq",
+        "combine",
+        "simulate",
+        "figure"
+      ],
+      "description": "The step kind. Decides which of the other keys are written (see allOf)."
+    },
+    "status": {
+      "const": "done",
+      "description": "Always \"done\": a step that fails writes no step_result.json."
+    },
+    "model": {
+      "description": "The step's model (see the workflow file). null for a step with no model: reduction, set, combine and figure.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "module_type": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            },
+            "parameterisation": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "module_type",
+            "version",
+            "parameterisation"
+          ],
+          "description": "A library module parameterisation."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "module_array": {
+              "type": "string"
+            },
+            "parameters": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "module_array",
+            "parameters"
+          ],
+          "description": "A CA module array and its parameters file."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "select": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "select"
+          ],
+          "description": "Instances of the target module array, calibrated as they are in it."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "external_model_path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "external_model_path"
+          ],
+          "description": "An external Python model."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cellml_model_path": {
+              "type": "string"
+            },
+            "parameters": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "cellml_model_path"
+          ],
+          "description": "A CellML model file, with an optional parameters file over its constants."
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "place": {
+      "type": "string",
+      "description": "Where the step's model sits in the target (a module name or a path into a supermodule); \"\" when the step has no model or sits at the target's top."
+    },
+    "started": {
+      "type": "string",
+      "description": "Local time the step began, ISO 8601 to the second. A later step is stale when a step it took from finished after this."
+    },
+    "finished": {
+      "type": "string",
+      "description": "Local time the step ended, ISO 8601 to the second."
+    },
+    "duration_s": {
+      "type": "number",
+      "description": "Seconds the step took, to the millisecond."
+    },
+    "calibrated": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/target_record"
+      },
+      "description": "The values the step gives on: a calibration's fitted values, or a combine step's combined ones. Always written; [] for every other kind."
+    },
+    "fixed": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/fixed_record"
+      },
+      "description": "The values the step was given as fixed or as the point it analyses. Always written; [] for a step with no fixed_from or result_from and for set, combine and figure steps."
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/input"
+      },
+      "required": [
+        "settings"
+      ],
+      "description": "What the step read: a map from the input's role (obs_data, params_for_id, parameters, external_model, module_array, target_parameters, target_module_array, target_parameters_file, cellml_model, emulator, operation_funcs, cost_funcs, modifier_funcs, the figure's script and files, \"settings\", \"module_library\") to its path and digest. Which keys exist depends on the step; \"settings\" is always there. A later run compares the digests to tell a step is stale."
+    },
+    "protocol_factors": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/protocol_factor"
+      },
+      "description": "Only when the step's obs_data has params_to_change_factors: what each factor multiplied."
+    },
+    "method": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "A calibration: the param_id_method (null if the settings name none). A sensitivity step: the analysis method (sobol or local). An identifiability or uq step: the ia or UQ method (Laplace, laplace, mcmc, ...). A combine step: mean or best_fit."
+    },
+    "best_cost": {
+      "type": "number",
+      "description": "A calibration: the cost at the best fit, a float. A combine step with method best_fit: the chosen input's cost."
+    },
+    "point_estimate": {
+      "enum": [
+        "best_fit",
+        "posterior_median"
+      ],
+      "description": "A calibration: how the calibrated values were taken: best_fit (the optimiser's best) or posterior_median (a calibration with priors whose MCMC sampled the posterior)."
+    },
+    "best_fit": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "description": "A calibration: the optimiser's best values of the calibrated params_for_id entries, in the order of params_for_id_used."
+    },
+    "modifiers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/modifier"
+      },
+      "description": "A calibration: its modifier entries ([] without any)."
+    },
+    "held": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/target_record"
+      },
+      "description": "A calibration on an emulator of more parameters than it calibrates: the emulator's other parameters, held at their values in the emulation step's model. Written only then."
+    },
+    "held_at": {
+      "type": "string",
+      "description": "With held: \"the model of \"<emulation step>\"\"."
+    },
+    "emulator_params_for_id": {
+      "type": "string",
+      "description": "With held: the params_for_id file the emulator was trained on."
+    },
+    "priors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "inflate": {
+            "type": "number"
+          },
+          "parameters": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "step",
+          "kind",
+          "inflate",
+          "parameters"
+        ],
+        "description": "A prior a calibration was given (priors_from): its step, kind (normal, ...), inflate factor and, when the source was a subset, the parameters; \"parameters\" here always lists the stored distribution's names in this step's model."
+      },
+      "description": "A calibration: the priors it was given ([] without any)."
+    },
+    "start_from": {
+      "type": "object",
+      "properties": {
+        "step": {
+          "type": "string"
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fixed_record"
+          },
+          "description": "The starting values."
+        },
+        "thetas": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        }
+      },
+      "required": [
+        "step",
+        "values"
+      ],
+      "description": "Only a calibration with start_from: the step it started from, the values its own parameters started at (fixed-value records) and, for modifier entries, the thetas it started at."
+    },
+    "params_for_id_used": {
+      "type": "string",
+      "description": "Every step with a params_for_id except a sweep or simulate step: the file the step ran with: its own, a reduction's, or the step's copy with priors or thetas added."
+    },
+    "settings": {
+      "type": "object",
+      "description": "The step's settings: the workflow's settings with the step's own on top. They are the user_inputs keys of the step's run (param_id_method, optimiser_options, dt, sa_options, UQ_options, ...), so the object is open."
+    },
+    "solver_info": {
+      "type": "object",
+      "description": "The solver_info the run used: the settings' solver_info with the parser's defaults. Its keys depend on the solver (see SOLVER_SCHEMA in libcuflynx), so it is open."
+    },
+    "generated": {
+      "$ref": "#/$defs/generated"
+    },
+    "model_path": {
+      "type": "string",
+      "description": "The generated model's file (generated.model_path)."
+    },
+    "param_id_output_dir": {
+      "type": "string",
+      "description": "A calibration: the param_id run folder (best_param_vals.npy, best_cost.npy, ...)."
+    },
+    "distribution_dir": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "A calibration with store_distribution, or a uq step: the folder of the stored distribution. null for a calibration without store_distribution."
+    },
+    "percent_error_vec": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "A calibration: the error vector file, or null when it was not written (a failure is a warning)."
+    },
+    "error_vec_names": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "A calibration: the names of the error vector's entries, or null."
+    },
+    "calibrated_model": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "A calibration: the CellML model with the best fit, or null (no CellML or a failure)."
+    },
+    "validation_results": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "A calibration: the validation_results file, or null. A sweep or simulate step: the same for a single-point run, or null."
+    },
+    "validation": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/validation"
+      },
+      "description": "A calibration: the held-out items' validation summaries ([] when there are none or it failed)."
+    },
+    "sensitivity_dir": {
+      "type": "string",
+      "description": "A sensitivity step: its output folder."
+    },
+    "sobol_indices": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "A sensitivity step: the Sobol indices CSV; null for method local."
+    },
+    "local_sensitivity_signed": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "A sensitivity step: the signed local sensitivities file; null for method sobol."
+    },
+    "nominal": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "description": "The result_from or emulator_from step, or \"model\"."
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      "required": [
+        "source",
+        "parameters",
+        "values"
+      ],
+      "description": "A sensitivity step with method local: the point it is about."
+    },
+    "sensitivity_step": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "A reduction: the sensitivity step it reduced; null when the choice was made by hand."
+    },
+    "reduction": {
+      "type": "object",
+      "required": [
+        "method"
+      ],
+      "properties": {
+        "method": {
+          "type": "string"
+        }
+      },
+      "description": "A reduction: the options it ran with (method and the method's own options; ParamReduction.as_dict), so the object is open."
+    },
+    "selected": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "parameter": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "parameter",
+          "score"
+        ],
+        "description": "One parameter kept: its name and score, plus what the method adds (a redundancy note, ...)."
+      },
+      "description": "A reduction: the parameters kept."
+    },
+    "kept_rows": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "A reduction: how many params_for_id entries it kept."
+    },
+    "params_for_id": {
+      "type": "string",
+      "description": "A reduction: the params_for_id file it wrote."
+    },
+    "report": {
+      "type": "string",
+      "description": "A reduction: its report file."
+    },
+    "emulator_dir": {
+      "type": "string",
+      "description": "An emulation step: the folder of the trained emulator."
+    },
+    "parameters": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "An identifiability or uq step: the first name of each params_for_id entry analysed, as module/param. A sweep or simulate step: the names of the swept parameters ([] for a simulate step)."
+    },
+    "at": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "description": "An identifiability or uq step: the point analysed, one value per entry of \"parameters\"."
+    },
+    "at_source": {
+      "type": "string",
+      "description": "An identifiability or uq step: the step whose values the point is (result_from), or \"model\"."
+    },
+    "laplace": {
+      "$ref": "#/$defs/laplace"
+    },
+    "profile_likelihood": {
+      "$ref": "#/$defs/profile"
+    },
+    "profile_likelihood_dir": {
+      "type": "string",
+      "description": "An identifiability step with method profile_likelihood: its folder."
+    },
+    "uq_output_dir": {
+      "type": "string",
+      "description": "A uq step: the folder of its run (the chain, or the Laplace mean and covariance)."
+    },
+    "posterior_predictive_dir": {
+      "type": "string",
+      "description": "A uq step with a posterior predictive check: its folder."
+    },
+    "posterior_predictive_draws": {
+      "type": "string",
+      "description": "The draws file of the check."
+    },
+    "posterior_predictive_coverage": {
+      "type": "string",
+      "description": "The coverage file of the check."
+    },
+    "posterior_predictive_series": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The series file of the check, or null when there is none."
+    },
+    "posterior_predictive_summary": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "error": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "error"
+          ],
+          "additionalProperties": false,
+          "description": "The check failed; a warning was also raised."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "num_samples": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "samples_that_failed_to_simulate": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "drawn_from": {
+              "type": "string"
+            },
+            "levels": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "predictive_coverage": {
+                    "type": "number"
+                  },
+                  "sample_interval_coverage": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "predictive_coverage",
+                  "sample_interval_coverage"
+                ],
+                "additionalProperties": false,
+                "description": "Coverage at one credible level (the key, e.g. \"0.95\")."
+              }
+            }
+          },
+          "required": [
+            "num_samples",
+            "samples_that_failed_to_simulate",
+            "drawn_from",
+            "levels"
+          ],
+          "additionalProperties": false,
+          "description": "The check ran."
+        }
+      ],
+      "description": "A uq step's check: either {error} (the check failed; only this key is then written, of all the posterior_predictive_ keys) or the draw counts and the coverage per level."
+    },
+    "set": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/target_record"
+      },
+      "description": "A set step: the values it declares, each with origin set_by_hand and its reason. Written only by a set step."
+    },
+    "thetas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "entry": {
+            "type": "string"
+          },
+          "theta": {
+            "type": "number"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry",
+          "theta",
+          "reason"
+        ],
+        "description": "A set step's theta for a modifier entry."
+      },
+      "description": "A set step: the modifier thetas it declares ([] without any)."
+    },
+    "combine_from": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "A combine step: the steps it combines."
+    },
+    "chosen_from": {
+      "type": "string",
+      "description": "A combine step with method best_fit: the input with the lowest cost."
+    },
+    "costs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number"
+      },
+      "description": "A combine step with method best_fit: each input's best_cost."
+    },
+    "sweep_dir": {
+      "type": "string",
+      "description": "A sweep or simulate step: the folder of its runs."
+    },
+    "sweep_results": {
+      "type": "string",
+      "description": "A sweep or simulate step: the results .npz."
+    },
+    "sweep_manifest": {
+      "type": "string",
+      "description": "A sweep or simulate step: the manifest JSON."
+    },
+    "design": {
+      "type": "string",
+      "description": "A sweep or simulate step: the design (grid, one_at_a_time, ...)."
+    },
+    "n_points": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "A sweep or simulate step: the points run."
+    },
+    "n_failed": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "A sweep or simulate step: the points that failed (all failing is an error and writes nothing)."
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "A sweep or simulate step: the outputs recorded."
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "A sweep or simulate step: the obs_data features recorded."
+    },
+    "plots": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "A sweep or simulate step: the plot files written."
+    },
+    "function": {
+      "type": "string",
+      "description": "A figure step: \"<script file name>:<function>\"."
+    },
+    "figure_inputs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "step": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "step"
+        ],
+        "description": "One input."
+      },
+      "description": "A figure step: its inputs, each {kind, step}: the figure input kind (values, sweep, obs_data, params_for_id, ...) and the step it reads."
+    },
+    "figure_dir": {
+      "type": "string",
+      "description": "A figure step: the folder it wrote into."
+    },
+    "figures": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "A figure step: the files its function returned."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "calibration"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "method",
+          "best_cost",
+          "point_estimate",
+          "best_fit",
+          "modifiers",
+          "priors",
+          "solver_info",
+          "param_id_output_dir",
+          "distribution_dir",
+          "percent_error_vec",
+          "error_vec_names",
+          "calibrated_model",
+          "validation_results",
+          "validation",
+          "params_for_id_used",
+          "settings",
+          "generated",
+          "model_path"
+        ],
+        "description": "A calibration (param_id) step."
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "sensitivity"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "method",
+          "sensitivity_dir",
+          "sobol_indices",
+          "local_sensitivity_signed",
+          "solver_info",
+          "params_for_id_used",
+          "settings",
+          "generated",
+          "model_path"
+        ],
+        "description": "A sensitivity analysis step."
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "reduction"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "sensitivity_step",
+          "reduction",
+          "selected",
+          "kept_rows",
+          "params_for_id",
+          "report"
+        ],
+        "description": "A parameter reduction step (no model, no solver)."
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "emulation"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "emulator_dir",
+          "solver_info",
+          "params_for_id_used",
+          "settings",
+          "generated",
+          "model_path"
+        ],
+        "description": "An emulator training step."
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "identifiability"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "method",
+          "parameters",
+          "at",
+          "at_source",
+          "solver_info",
+          "params_for_id_used",
+          "settings",
+          "generated",
+          "model_path"
+        ],
+        "description": "An identifiability analysis step."
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "uq"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "method",
+          "parameters",
+          "at",
+          "at_source",
+          "uq_output_dir",
+          "distribution_dir",
+          "params_for_id_used",
+          "settings",
+          "generated",
+          "model_path"
+        ],
+        "description": "An uncertainty quantification step; no solver_info is recorded. A laplace method writes \"laplace\" too; mcmc does not."
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "set"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "set",
+          "thetas"
+        ],
+        "description": "A set step (no model, no solver)."
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "combine"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "method",
+          "combine_from"
+        ],
+        "description": "A combine step (no model, no solver)."
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "sweep"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "sweep_dir",
+          "sweep_results",
+          "sweep_manifest",
+          "design",
+          "parameters",
+          "n_points",
+          "n_failed",
+          "outputs",
+          "features",
+          "plots",
+          "validation_results",
+          "solver_info",
+          "settings",
+          "generated",
+          "model_path"
+        ],
+        "description": "A sweep step."
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "simulate"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "sweep_dir",
+          "sweep_results",
+          "sweep_manifest",
+          "design",
+          "parameters",
+          "n_points",
+          "n_failed",
+          "outputs",
+          "features",
+          "plots",
+          "validation_results",
+          "solver_info",
+          "settings",
+          "generated",
+          "model_path"
+        ],
+        "description": "A simulate step: a sweep of no parameters, so it writes the same keys as a sweep step."
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "figure"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "function",
+          "figure_inputs",
+          "figure_dir",
+          "figures"
+        ],
+        "description": "A figure step (no model, no solver)."
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "combine"
+          },
+          "method": {
+            "const": "best_fit"
+          }
+        },
+        "required": [
+          "kind",
+          "method"
+        ]
+      },
+      "then": {
+        "required": [
+          "chosen_from",
+          "best_cost",
+          "costs"
+        ],
+        "description": "A combine step with method best_fit also names the input chosen and the costs compared."
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "uq"
+          },
+          "method": {
+            "const": "laplace"
+          }
+        },
+        "required": [
+          "kind",
+          "method"
+        ]
+      },
+      "then": {
+        "required": [
+          "laplace"
+        ],
+        "description": "A uq step with the Laplace method records the approximation."
+      }
+    }
+  ],
+  "$defs": {
+    "target_record": {
+      "type": "object",
+      "properties": {
+        "module": {
+          "type": "string"
+        },
+        "param": {
+          "type": "string"
+        },
+        "model_name": {
+          "type": "string"
+        },
+        "target_model_name": {
+          "type": "string"
+        },
+        "target_host_name": {
+          "type": "string"
+        },
+        "target_parameterisation_name": {
+          "type": "string"
+        },
+        "value": {
+          "type": "number",
+          "description": "The value, a float."
+        },
+        "units": {
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "measured",
+            "inherited",
+            "set_by_hand",
+            "derived",
+            "calibrated"
+          ],
+          "description": "Only on a value set by hand (always \"set_by_hand\" from a set step; a combine step's mean of values all set by hand): what set the value."
+        },
+        "reason": {
+          "type": "string",
+          "description": "With origin set_by_hand: why."
+        },
+        "scale": {
+          "type": "number",
+          "description": "A set step's value that scales another step's: the factor."
+        },
+        "of": {
+          "type": "string",
+          "description": "A set step's scaled value: the step whose value was scaled, or the target's inherited one."
+        },
+        "base": {
+          "type": "number",
+          "description": "A scaled value: the value it was scaled from."
+        },
+        "combined_from": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A combine step's value: the input steps that gave it."
+        },
+        "chosen_from": {
+          "type": "string",
+          "description": "A combine step's best_fit value: the input whose value was taken."
+        },
+        "vessel": false
+      },
+      "required": [
+        "module",
+        "param",
+        "model_name",
+        "target_model_name",
+        "target_host_name",
+        "target_parameterisation_name",
+        "value",
+        "units"
+      ],
+      "description": "A value a step calibrated, set or combined, named three ways: the step model's own name (model_name), the target's generated name (target_model_name, in a module-array target the host name) and the target parameterisation's name. module is the module (vessel) name in the step's model; \"vessel\" is refused."
+    },
+    "fixed_record": {
+      "type": "object",
+      "properties": {
+        "module": {
+          "type": "string"
+        },
+        "param": {
+          "type": "string"
+        },
+        "model_name": {
+          "type": "string"
+        },
+        "host_name": {
+          "type": "string"
+        },
+        "value": {
+          "type": "number"
+        },
+        "units": {
+          "type": "string"
+        },
+        "from_step": {
+          "type": "string",
+          "description": "The step whose value it is (the one that first set it, when it passed it on)."
+        },
+        "origin": {
+          "enum": [
+            "measured",
+            "inherited",
+            "set_by_hand",
+            "derived",
+            "calibrated"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "vessel": false
+      },
+      "required": [
+        "module",
+        "param",
+        "model_name",
+        "host_name",
+        "value",
+        "units",
+        "from_step"
+      ],
+      "description": "A value a step was given as fixed (from fixed_from or result_from), in the step's model: its name there (model_name), the host model's row name (host_name), the value and the step that gave it. origin and reason are copied from a value set by hand."
+    },
+    "input": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "additionalProperties": false,
+      "description": "One input of a step: the file (or folder) and its content digest, compared on a later run to tell a step is stale. A \"settings\" input is the workflow file and the digest of that step's own settings; a \"module_library\" input is the library folders joined by the path separator."
+    },
+    "generated": {
+      "type": "object",
+      "properties": {
+        "model_path": {
+          "type": "string"
+        },
+        "flat_model_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "parameters_path": {
+          "type": "string"
+        },
+        "resources_dir": {
+          "type": "string"
+        },
+        "generated_models_dir": {
+          "type": "string"
+        },
+        "inp_data_dict": {
+          "type": "object",
+          "description": "The user_inputs the generation ran with; its keys are those of user_inputs.yaml and the run adds to them, so it is open."
+        }
+      },
+      "required": [
+        "model_path",
+        "flat_model_path",
+        "parameters_path",
+        "resources_dir",
+        "generated_models_dir",
+        "inp_data_dict"
+      ],
+      "description": "The model generated for the step (calibration_workflow/generate.py): its files and the user_inputs dict it was generated with. An external model has no generated model, so flat_model_path is null and model_path is the model's own file."
+    },
+    "protocol_factor": {
+      "type": "object",
+      "properties": {
+        "parameter": {
+          "type": "string"
+        },
+        "model_name": {
+          "type": "string"
+        },
+        "base": {
+          "type": "number"
+        },
+        "units": {
+          "type": "string"
+        },
+        "from_step": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "parameter",
+        "model_name",
+        "base",
+        "units"
+      ],
+      "description": "What one params_to_change_factors entry multiplied: the parameter named in the obs_data, its model name, the value (base) it multiplied and its units, and from_step when an earlier step gave that value."
+    },
+    "modifier": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "modifier": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "theta": {
+          "type": "number"
+        },
+        "baselines": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      "required": [
+        "name",
+        "modifier",
+        "targets",
+        "theta",
+        "baselines",
+        "values"
+      ],
+      "description": "A params_for_id modifier entry the calibration fitted: its theta and the values its parameters got from it (runner.py _member_values)."
+    },
+    "validation": {
+      "type": "object",
+      "properties": {
+        "data_item_name": {},
+        "data_reference": {},
+        "operand": {},
+        "operation": {},
+        "unit": {},
+        "data_type": {},
+        "n_points": {},
+        "rmse": {},
+        "nrmse": {},
+        "mean_abs_z": {},
+        "within_2std": {}
+      },
+      "required": [
+        "data_item_name",
+        "data_reference",
+        "operand",
+        "operation",
+        "unit",
+        "data_type",
+        "n_points",
+        "rmse",
+        "nrmse",
+        "mean_abs_z",
+        "within_2std"
+      ],
+      "description": "What a calibration keeps of one held-out prediction item's validation (runner.py VALIDATION_SUMMARY_KEYS); each key is null when the item has none. The series are in the validation_results file."
+    },
+    "laplace": {
+      "type": "object",
+      "properties": {
+        "mean": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "covariance": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "std": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "mean_path": {
+          "type": "string"
+        },
+        "covariance_path": {
+          "type": "string"
+        },
+        "samples_outside_bounds": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "mean",
+        "covariance",
+        "std"
+      ],
+      "description": "A Laplace approximation at the point analysed: mean, covariance and standard deviations, in the order of \"parameters\". An identifiability step adds the .npy files that hold them; a uq step adds how many stored samples fell outside the parameter bounds."
+    },
+    "profile": {
+      "type": "object",
+      "properties": {
+        "dir": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "num_points": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "range_factor": {
+          "type": "number"
+        },
+        "nll_threshold_95": {
+          "type": "number"
+        },
+        "profiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "parameter": {
+                "type": "string"
+              },
+              "file": {
+                "type": "string"
+              },
+              "best_val": {},
+              "best_cost": {},
+              "ci_95": {}
+            },
+            "required": [
+              "parameter",
+              "file",
+              "best_val",
+              "best_cost",
+              "ci_95"
+            ],
+            "description": "One parameter's profile file and its best value, cost and 95% interval."
+          },
+          "description": "The profiles, in parameter order."
+        }
+      },
+      "required": [
+        "dir",
+        "summary",
+        "num_points",
+        "range_factor",
+        "nll_threshold_95",
+        "profiles"
+      ],
+      "description": "An identifiability step's profile likelihood (runner.py _profile_record): its folder and summary file, the grid, the 95% threshold and each parameter's profile."
+    }
+  }
+}

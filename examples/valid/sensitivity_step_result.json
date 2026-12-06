@@ -1,0 +1,150 @@
+{
+ "step": "screen",
+ "step_dir": "/path/to/study/run/screen",
+ "kind": "sensitivity",
+ "status": "done",
+ "model": {
+  "module_type": "chain",
+  "version": "v1",
+  "parameterisation": "screened"
+ },
+ "place": "",
+ "started": "2026-12-06T12:51:24",
+ "finished": "2026-12-06T12:51:36",
+ "duration_s": 12.893,
+ "calibrated": [],
+ "fixed": [],
+ "inputs": {
+  "obs_data": {
+   "path": "/path/to/study/library/modules/chain/versions/v1/parameterisations/screened/screened_obs_data.json",
+   "sha256": "a5d179a02663f65447d8b0feb7b0f55cbea38c103187f8bdef2d09231ecc535d"
+  },
+  "params_for_id": {
+   "path": "/path/to/study/library/modules/chain/versions/v1/parameterisations/screened/screened_params_for_id.json",
+   "sha256": "fb0a34f7f19f9c52e24e0e1237431936f570494bb9f1c26377b66cf972a5f25f"
+  },
+  "parameters": {
+   "path": "/path/to/study/library/modules/chain/versions/v1/parameterisations/screened/screened_parameters.json",
+   "sha256": "f443af96e5e80b98a023329db6143c0bc762721ea0627f1a7b486ecd74279d80"
+  },
+  "settings": {
+   "path": "/path/to/study/wf/calibration_workflow.json",
+   "sha256": "97da481e4ffc831e6a52655b14eb74c0ed1b16a8db42b579ca7641ef381a9a83"
+  },
+  "module_library": {
+   "path": "/path/to/study/library/modules",
+   "sha256": "447ae1a59be1eb8291f7388d0693bc37c26d903e87b699c15f821cd972d6c618"
+  }
+ },
+ "method": "sobol",
+ "sensitivity_dir": "/path/to/study/run/screen/sensitivity",
+ "sobol_indices": "/path/to/study/run/screen/sensitivity/all_outputs_n64_Sobol_indices.csv",
+ "local_sensitivity_signed": null,
+ "params_for_id_used": "/path/to/study/library/modules/chain/versions/v1/parameterisations/screened/screened_params_for_id.json",
+ "settings": {
+  "param_id_method": "CMA-ES",
+  "optimiser_options": {
+   "num_calls_to_function": 400,
+   "cost_convergence": 1e-14,
+   "max_patience": 60,
+   "seed": 1,
+   "cost_type": "gaussian_MLE"
+  },
+  "dt": 0.1,
+  "sa_options": {
+   "method": "sobol",
+   "sample_type": "saltelli",
+   "num_samples": 64
+  }
+ },
+ "solver_info": {
+  "solver": "CVODE_myokit",
+  "MaximumStep": 0.001,
+  "rtol": 1e-06,
+  "atol": 1e-08,
+  "method": "CVODE"
+ },
+ "generated": {
+  "model_path": "/path/to/study/run/screen/model/generated_models/screen/screen.cellml",
+  "flat_model_path": "/path/to/study/run/screen/model/generated_models/screen/screen_flat.cellml",
+  "parameters_path": "/path/to/study/run/screen/model/generated_models/screen/screen_parameters.json",
+  "resources_dir": "/path/to/study/run/screen/model/resources",
+  "generated_models_dir": "/path/to/study/run/screen/model/generated_models",
+  "inp_data_dict": {
+   "file_prefix": "screen",
+   "input_param_file": "screen_parameters.json",
+   "model_type": "cellml",
+   "resources_dir": "/path/to/study/run/screen/model/resources",
+   "generated_models_dir": "/path/to/study/run/screen/model/generated_models",
+   "DEBUG": false,
+   "write_cuflynx_study": false,
+   "module_library_dirs": [
+    "/path/to/study/library/modules"
+   ],
+   "use_builtin_modules": true,
+   "study_name": "screen",
+   "couple_to_1d": false,
+   "param_id_method": "CMA-ES",
+   "do_ad": false,
+   "param_id_output_dir": "/path/to/circulatory_autogen/param_id_output",
+   "generated_models_subdir": "/path/to/study/run/screen/model/generated_models/screen",
+   "model_path": "/path/to/study/run/screen/model/generated_models/screen/screen.cellml",
+   "uncalibrated_model_path": "/path/to/study/run/screen/model/generated_models/screen/screen.cellml",
+   "dt": 0.01,
+   "pre_time": 0.0,
+   "sim_time": null,
+   "solver_info": {
+    "solver": "CVODE_myokit",
+    "MaximumStep": 0.001,
+    "rtol": 1e-06,
+    "atol": 1e-08,
+    "method": "CVODE"
+   },
+   "UQ_options": {},
+   "plot_predictions": true,
+   "external_modules_dir": null,
+   "sa_options": {
+    "method": "sobol",
+    "num_samples": 32,
+    "sample_type": "saltelli",
+    "output_dir": "/path/to/circulatory_autogen/sensitivity_outputs/screen_SA_results"
+   },
+   "do_param_reduction": false,
+   "param_reduction_options": {
+    "method": "pca",
+    "sensitivity_dir": "/path/to/circulatory_autogen/sensitivity_outputs/screen_SA_results",
+    "output_dir": "/path/to/circulatory_autogen/sensitivity_outputs/screen_SA_results/param_reduction"
+   },
+   "do_ia": false,
+   "ia_options": {
+    "method": "Laplace"
+   },
+   "do_emulation": false,
+   "use_emulator": false,
+   "emulator_settings": {
+    "emulator_dir": null,
+    "model_serialiser": "auto",
+    "models": "default",
+    "num_train_samples": 128,
+    "reuse_samples": false,
+    "sample_type": "sobol",
+    "num_stages": 1,
+    "frac_per_stage": null,
+    "method_per_stage": null,
+    "weight_per_stage": null,
+    "log_scale_params": false,
+    "random_seed": 0,
+    "test_fraction": 0.2,
+    "n_splits": 5,
+    "n_iter": 10,
+    "classifier_n_iter": 4,
+    "tuning_metric": "r2",
+    "include_prediction_items": false
+   },
+   "optimiser_options": {},
+   "vessels_csv_abs_path": "/path/to/study/run/screen/model/resources/screen_module_array.json",
+   "parameters_csv_abs_path": "/path/to/study/run/screen/model/resources/screen_parameters.json"
+  }
+ },
+ "model_path": "/path/to/study/run/screen/model/generated_models/screen/screen.cellml"
+}

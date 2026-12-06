@@ -10,6 +10,13 @@ definitions of their files live here, apart from any one tool or library.
 | [`schemas/module_config.schema.json`](schemas/module_config.schema.json) | `*_modules_config.json`: a module's components and supermodules, with their ports and variables |
 | [`schemas/module_array.schema.json`](schemas/module_array.schema.json) | `<prefix>_module_array.json`: a model's module instances and how they connect |
 | [`schemas/parameters.schema.json`](schemas/parameters.schema.json) | `<prefix>_parameters.json` (a model's values) and `parameterisations/<name>/<name>_parameters.json` (a module version's) |
+| [`schemas/user_inputs.schema.json`](schemas/user_inputs.schema.json) | `user_inputs.yaml` (checked as the loaded YAML): the configuration every libcuflynx stage reads |
+| [`schemas/cuflynx_study.schema.json`](schemas/cuflynx_study.schema.json) | `<study>_cuflynx_study.json`: the study manifest, where each analysis of a study is, which CUFLynx opens a study from |
+| [`schemas/step_result.schema.json`](schemas/step_result.schema.json) | `<step>/step_result.json`: what one step of a calibration workflow run did and produced |
+| [`schemas/workflow_result.schema.json`](schemas/workflow_result.schema.json) | `workflow_result.json`: a calibration workflow run's order, steps and merged parameter set |
+| [`schemas/emulator_metadata.schema.json`](schemas/emulator_metadata.schema.json) | `emulator_metadata.json`: a trained emulator's inputs, features, scaling and held-out errors |
+| [`schemas/external_models.schema.json`](schemas/external_models.schema.json) | `external_models.json`: a generated C++ model's exchange with its external Python models |
+| [`schemas/simulation.schema.json`](schemas/simulation.schema.json) | `simulation.json` in an OMEX archive: OpenCOR's simulation UI (inputs, outputs, plots, external data) |
 
 Used by [libcuflynx](https://github.com/physiomelinks/circulatory_autogen) (circulatory_autogen),
 [CUFLynx](https://github.com/physiomelinks/CUFLynx), [PhLynx](https://github.com/physiomelinks/phlynx)
@@ -54,10 +61,12 @@ pytest tests
 
 `tests/test_schemas.py` checks that every schema is a valid draft 2020-12 schema, that every
 file in `examples/valid` passes its schema and every file in `examples/invalid` fails it. An
-example's schema follows from its name: `*_modules_config.json`, `*_module_array.json` or
-`*_parameters.json`. The valid examples are files from physiome-modules (the
-`heart/vp_wCont_mitral` module config and default parameterisation, and the 3compartment
-system model's module array).
+example's schema follows from its name: `*_modules_config.json`, `*_module_array.json`,
+`*_parameters.json`, or `*_<schema name>.json` for the others. The valid examples are files from
+physiome-modules (the `heart/vp_wCont_mitral` module config and default parameterisation, and the
+3compartment system model's module array), files libcuflynx wrote (local paths removed), and,
+for `simulation`, OpenCOR's `lorenz` test archive (opencor/webapp, Apache-2.0) and libcuflynx's
+cardiomyocyte test archive with its data cut to five times.
 
 ## Licence
 

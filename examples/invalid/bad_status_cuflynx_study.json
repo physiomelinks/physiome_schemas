@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "study_name": "demo",
+  "runs": [{"dir": "CMA-ES_demo_obs", "method": "CMA-ES", "status": "paused"}],
+  "updated": "2026-12-06T12:50:24"
+}

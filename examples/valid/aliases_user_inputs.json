@@ -1,0 +1,7 @@
+{
+  "module_array_path": "resources/3compartment_module_array.json",
+  "parameters_path": "p.json",
+  "solver": "CVODE",
+  "param_id_method": "cmaes",
+  "user_inputs_path_override": false
+}
