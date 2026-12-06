@@ -126,16 +126,42 @@
       "type": "array",
       "items": {
         "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
         "prefixItems": [
           {
-            "type": "string"
+            "type": "string",
+            "description": "The parameter's name."
           },
-          {}
-        ],
-        "minItems": 2,
-        "maxItems": 2
+          {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": [
+                  "string",
+                  "number",
+                  "null"
+                ],
+                "description": "As typed ('' when unset); an older file may hold a number."
+              },
+              "units": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "data_reference": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "description": "The parameter (libraryStore.setGlobalConstant). Open."
+          }
+        ]
       },
-      "description": "The global parameters, as [name, value] pairs."
+      "description": "The global parameters, as [name, {value, units, data_reference}] pairs."
     }
   }
 }
