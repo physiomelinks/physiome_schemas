@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/physiomelinks/physiome_schemas/schemas/workflow_result.schema.json",
   "title": "Calibration workflow run result (<output dir>/workflow_result.json)",
-  "description": "The summary of a calibration workflow run: the order, each step's state, the merged parameter set and what the run used. Written by the runner (calibration_workflow/runner.py _Run.merge) after the steps, every time the workflow is run (also for a run of part of it, then complete is false); read by load_workflow_run, run_target_parameters, the provenance graph and CUFLynx. All keys but calibrated_model_file are always written. The file has no schema_version. It is closed: the runner writes every key and a new key is a schema change. Unlike step_result.json no reader rebases its paths, so a moved run directory leaves workflow_file, module_library_dirs and target_model pointing at the old place.",
+  "description": "The summary of a calibration workflow run: the order, each step's state, the merged parameter set and what the run used. Written by the runner (calibration_workflow/runner.py _Run.merge) after the steps, every time the workflow is run (also for a run of part of it, then complete is false); read by load_workflow_run, run_target_parameters, the provenance graph and CUFLynx. All keys but calibrated_model_file and output_dir are always written (a file from libcuflynx 0.8.1 or earlier has no output_dir). The file has no schema_version. It is closed: the runner writes every key and a new key is a schema change. As for step_result.json, readers (read_workflow_result) move the paths under output_dir onto where the run directory is now; paths outside it (workflow_file, module_library_dirs) are kept.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -27,6 +27,10 @@
     "workflow_name": {
       "type": "string",
       "description": "The workflow's name."
+    },
+    "output_dir": {
+      "type": "string",
+      "description": "The run directory, absolute, as it was when the file was written. A reader moves each recorded path under it onto the file's own directory."
     },
     "workflow_file": {
       "type": [

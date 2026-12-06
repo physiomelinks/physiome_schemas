@@ -57,7 +57,7 @@
   "feature_nrmse": [
     0.004,
     0.006,
-    NaN
+    null
   ],
   "x_scale": {
     "shift": [

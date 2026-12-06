@@ -1,5 +1,6 @@
 {
  "workflow_name": "every_kind",
+ "output_dir": "/path/to/study/run",
  "workflow_file": "/path/to/study/wf/calibration_workflow.json",
  "workflow_sha256": "743762302faa2e48288334088922bd1eec32a8590051cf0c908bc9b6e2ae5f72",
  "target": {
