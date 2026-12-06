@@ -1,0 +1,36 @@
+{
+  "title": "A flat module library",
+  "description": "Each module type holds its versions directly; one parameters file per version.",
+  "version": 1,
+  "levels": {
+    "library_root": {
+      "path": "library/",
+      "files": {
+        "required": [
+          "README.md",
+          "layout.json"
+        ]
+      },
+      "directories": [
+        "module_type"
+      ]
+    },
+    "module_type": {
+      "name_pattern": "^[a-z][a-z0-9_]*$",
+      "directories": [
+        "version"
+      ],
+      "min_children": 1
+    },
+    "version": {
+      "name_pattern": "^v[0-9]+$",
+      "files": {
+        "required": "{module_type}_{version}_modules.cellml",
+        "optional": [
+          "README.md"
+        ]
+      },
+      "directories": []
+    }
+  }
+}
