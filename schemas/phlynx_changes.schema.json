@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/physiomelinks/physiome_schemas/schemas/phlynx_changes.schema.json",
+  "title": "PhLynx changes flag (changes.json in a PhLynx export)",
+  "description": "Whether the PhLynx project was modified (media type application/x.vnd.phlynx-changes+json). PhLynx writes it beside flow-snapshot.json and checks it on load (it warns, never refuses). Closed: PhLynx writes exactly these keys.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "version",
+    "modified"
+  ],
+  "properties": {
+    "id": {
+      "const": "phlynx-changes",
+      "description": "Names the file kind."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^1\\.\\d+\\.\\d+$",
+      "description": "PhLynx's project version (PHLYNX_PROJECT_VERSION) when the file was written. PhLynx loads every 1.x as written, with no migrator; a 2.x would be a new format."
+    },
+    "modified": {
+      "type": "boolean",
+      "description": "Whether the project has changes since it was loaded."
+    }
+  }
+}
