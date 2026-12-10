@@ -239,7 +239,7 @@
             "type": "string",
             "pattern": "^\\S+$"
           },
-          "description": "The boundary_condition variables that may take the default parameterisation's value when a model leaves them unconnected and its parameters file has none: the module's environment (u_ext, u_intraThor, A_mem and similar). An inlet or outlet pressure or flow (u_in, v_out, ...) is not listed, so a model must connect it or set it. Each name is one of the entry's boundary_condition variables. Default: none."
+          "description": "The boundary_condition variables that may take the default parameterisation's value when a model leaves them unconnected and its parameters file has none: the module's environment (u_ext, u_intraThor, A_mem and similar) and control offsets whose default means no control acting (Delta_R = 0, R_local_multiplier = 1 and similar). An inlet or outlet pressure or flow (u_in, v_out, ...) is not listed, so a model must connect it or set it. Each name is one of the entry's boundary_condition variables. Default: none."
         },
         "default_parameterisation": {
           "type": "string",
