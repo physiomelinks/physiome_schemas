@@ -218,7 +218,7 @@
               },
               {
                 "type": "string",
-                "description": "\"constant\" (a parameter written <instance>/<variable> in the parameters file), \"global_constant\" (a parameter shared by every instance, under \"global\"), \"boundary_condition\" (a parameter written <instance>/<variable> that a connection can replace: connected, it needs no value; unconnected, its value is the model's parameters file's or else the module's default parameterisation's. A default is recommended but optional: with neither, the user is asked for a value), or \"variable\" (computed by the model, not a parameter)",
+                "description": "\"constant\" (a parameter written <instance>/<variable> in the parameters file), \"global_constant\" (a parameter shared by every instance, under \"global\"), \"boundary_condition\" (a parameter written <instance>/<variable> that a connection can replace: connected, it needs no value; unconnected, its value is the model's parameters file's, or else the module's default parameterisation's if the entry lists it in boundary_condition_defaults; with neither, it is an error that names it), or \"variable\" (computed by the model, not a parameter)",
                 "enum": [
                   "constant",
                   "global_constant",
@@ -231,6 +231,15 @@
             "maxItems": 4
           },
           "description": "The component's variables: [name, units, \"access\" | \"no_access\", kind] each. The kind decides which parameters the parameters file must set. Default: none."
+        },
+        "boundary_condition_defaults": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^\\S+$"
+          },
+          "description": "The boundary_condition variables that may take the default parameterisation's value when a model leaves them unconnected and its parameters file has none: the module's environment (u_ext, u_intraThor, A_mem and similar). An inlet or outlet pressure or flow (u_in, v_out, ...) is not listed, so a model must connect it or set it. Each name is one of the entry's boundary_condition variables. Default: none."
         },
         "default_parameterisation": {
           "type": "string",

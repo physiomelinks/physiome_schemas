@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-Patch: the module config's `boundary_condition` kind and the parameters schema say where a boundary condition's value comes from. A default for it in the module's default parameterisation is recommended but optional; unconnected and with no value anywhere, the user is asked for one. No rule changes.
+Minor: a component entry may list `boundary_condition_defaults`, the boundary conditions that may take the default parameterisation's value (the module's environment: u_ext, u_intraThor, ...). An unconnected boundary condition takes the model's parameters file's value, or else the default parameterisation's if listed; with neither it is an error that names it. Existing configs stay valid: without the key, every unconnected boundary condition needs a value in the model's file.
 
 ## 0.1.0 — 2026-12-04
 
