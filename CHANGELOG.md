@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Minor: obs_data's chained-emulator keys, from libcuflynx (physiomelinks/circulatory_autogen#744, by Rashmini). protocol_info gains `subexperiment_types` (a type label per sub-experiment), `emulator_ranges` (per type: the sim_times, pre_times, inputs and params_to_change ranges emulator training samples, a params_to_change range being a {min, max} or a shape range over a protocol_shapes entry's fields) and `emulator_types` (per type: `start_states`, and `end_states` "emulated" or "start"). Examples: one valid chained-emulator protocol, and two invalid ones (a range without max; an unknown end_states).
+
 Minor: the obs_data schema (`<name>_obs_data.json`), moved from libcuflynx 0.8.1 (`src/libcuflynx/schemas/obs_data.schema.json`). Its `$id` and title name this repository. One rule is new: `plot_type` may be a list of plot types, each drawn (a constant against its trace and on a separate_vs_* figure), and its description gives the default for a constant by its unit and protocol (Q-0370). Examples: two of libcuflynx's obs_data files and one with a plot_type list, and three invalid ones (no protocol_info; a series without obs_dt; an empty plot_type list).
 
 ## 0.1.0 — 2026-12-04

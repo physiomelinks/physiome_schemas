@@ -1,0 +1,108 @@
+{
+  "protocol_info": {
+    "pre_times": [
+      2.0
+    ],
+    "sim_times": [
+      [
+        1.0,
+        2.0,
+        1.0
+      ]
+    ],
+    "subexperiment_types": [
+      [
+        "baseline",
+        "step",
+        "baseline"
+      ]
+    ],
+    "params_to_change": {
+      "benchmark/q": [
+        [
+          1.0,
+          3.0,
+          1.0
+        ]
+      ],
+      "benchmark/p": [
+        [
+          0.0,
+          "pulse",
+          0.0
+        ]
+      ]
+    },
+    "protocol_shapes": {
+      "pulse": {
+        "events": [
+          {
+            "level": 2.0,
+            "start": 0.5,
+            "length": 1.0
+          }
+        ]
+      }
+    },
+    "emulator_ranges": {
+      "baseline": {
+        "pre_times": {
+          "min": 1.0,
+          "max": 3.0
+        }
+      },
+      "step": {
+        "sim_times": {
+          "min": 0.5,
+          "max": 3.5
+        },
+        "inputs": {
+          "pulse_length": {
+            "min": 0.2,
+            "max": 1.5
+          }
+        },
+        "params_to_change": {
+          "benchmark/q": {
+            "min": 0.0,
+            "max": 6.0
+          },
+          "benchmark/p": {
+            "shape": {
+              "level": {
+                "min": 0.0,
+                "max": 4.0
+              },
+              "length": "pulse_length"
+            }
+          }
+        }
+      }
+    },
+    "emulator_types": {
+      "baseline": {
+        "start_states": false,
+        "end_states": "start"
+      },
+      "step": {
+        "end_states": "foo"
+      }
+    }
+  },
+  "data_items": [
+    {
+      "data_item_name": "mean x step",
+      "data_type": "constant",
+      "operation": "mean",
+      "operands": [
+        "benchmark/x"
+      ],
+      "unit": "dimensionless",
+      "value": 1.0,
+      "std": 0.1,
+      "plot_type": "horizontal",
+      "experiment_idx": 0,
+      "subexperiment_idx": 1
+    }
+  ]
+}
