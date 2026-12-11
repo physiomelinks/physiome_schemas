@@ -30,9 +30,10 @@
       "value": 12000.0,
       "std": 1000.0,
       "plot_type": [
-        "separate_vs_params_to_change",
+        "pooled",
         "horizontal"
-      ]
+      ],
+      "plot_vs": "heart/T"
     }
   ]
 }
