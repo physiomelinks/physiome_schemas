@@ -1,0 +1,14 @@
+{
+  "derivations": [
+    {
+      "name": "Q_T0",
+      "inputs": {"CO": {"input_item": "CO"}},
+      "fixed_constants": [
+        {"name": "frac", "value": 0.8, "units": "dimensionless",
+         "origin": "set_by_hand", "reason": "share of the cardiac output"}
+      ],
+      "outputs": {"Q": "systemic_T/Q_T0"},
+      "python": "derivations/derivation_funcs.py:flow_share"
+    }
+  ]
+}

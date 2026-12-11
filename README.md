@@ -10,6 +10,10 @@ definitions of their files live here, apart from any one tool or library.
 | [`schemas/module_config.schema.json`](schemas/module_config.schema.json) | `*_modules_config.json`: a module's components and supermodules, with their ports and variables |
 | [`schemas/module_array.schema.json`](schemas/module_array.schema.json) | `<prefix>_module_array.json`: a model's module instances and how they connect |
 | [`schemas/parameters.schema.json`](schemas/parameters.schema.json) | `<prefix>_parameters.json` (a model's values) and `parameterisations/<name>/<name>_parameters.json` (a module version's) |
+| [`schemas/params_for_id.schema.json`](schemas/params_for_id.schema.json) | `<prefix>_params_for_id.json`: the parameters a calibration identifies, with their ranges and priors |
+| [`schemas/calibration_workflow.schema.json`](schemas/calibration_workflow.schema.json) | `calibration_workflow.json`: ordered calibrations and analyses whose values are merged into one target model |
+| [`schemas/derivations.schema.json`](schemas/derivations.schema.json) | `<name>_derivations.json`: parameters calculated from experimental data and other parameters |
+| [`schemas/variable_mapping.schema.json`](schemas/variable_mapping.schema.json) | `<prefix>_variable_mapping.csv` (checked in its JSON form): the LaTeX symbol of each model variable |
 
 Used by [libcuflynx](https://github.com/physiomelinks/circulatory_autogen) (circulatory_autogen),
 [CUFLynx](https://github.com/physiomelinks/CUFLynx), [PhLynx](https://github.com/physiomelinks/phlynx)
@@ -54,10 +58,12 @@ pytest tests
 
 `tests/test_schemas.py` checks that every schema is a valid draft 2020-12 schema, that every
 file in `examples/valid` passes its schema and every file in `examples/invalid` fails it. An
-example's schema follows from its name: `*_modules_config.json`, `*_module_array.json` or
-`*_parameters.json`. The valid examples are files from physiome-modules (the
+example's schema follows from its name: `*_modules_config.json`, `*_module_array.json`,
+`*_parameters.json`, `*_params_for_id.json`, `*_calibration_workflow.json`, `*_derivations.json`
+or `*_variable_mapping.json`. The valid examples are files from physiome-modules (the
 `heart/vp_wCont_mitral` module config and default parameterisation, and the 3compartment
-system model's module array).
+system model's module array) and from libcuflynx (its params_for_id, calibration workflow,
+derivations and variable mapping files).
 
 ## Licence
 
