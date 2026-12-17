@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Minor: `module_library_layout`, the format of a module library repository's layout manifest (Q-0289): where everything is, so the module testing follows a repository's own manifest. physiome-modules keeps its approved manifest.
+
 ## 0.2.0 — 2026-12-17
 
 Minor: a module array connection may name the port types it couples. An entry of `inp_instances` or `out_instances` may be `{"name": ..., "port_types": [...]}` as well as a plain name; without `port_types` a connection couples every port type the two instances share, as before. Every existing file stays valid.

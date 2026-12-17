@@ -1,0 +1,243 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/physiomelinks/physiome_schemas/schemas/module_library_layout.schema.json",
+  "title": "Module library layout manifest",
+  "description": "Where everything in a module library repository is: its root directories, every kind of directory below them (levels), the files and subdirectories each holds, their name patterns, and the rules across levels. The module testing (physiome-modules' physiome_modules_testing) walks the repository and checks it against the manifest, so a repository with another layout writes its own manifest. physiome-modules keeps its approved manifest as modules/directory_schema.json. The format is versioned by 'version'; a reader refuses a version it does not know. Levels are closed: a key a reader does not know is an error, not ignored.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "levels"
+  ],
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "version": {
+      "const": 1,
+      "description": "The manifest format version."
+    },
+    "excluded": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Paths (relative to the repository root) not checked -> why."
+    },
+    "generic_directory_names": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Directory names that repeat by design (versions, parameterisations, ...), exempt from the unique-name rule."
+    },
+    "levels": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "One kind of directory in the library.",
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "/$",
+            "description": "A root level's place, relative to the repository root and ending in /. Only roots have one; every other level is reached from a root through directories."
+          },
+          "description": {
+            "type": "string",
+            "description": "What a directory of this level is, for people."
+          },
+          "name_pattern": {
+            "type": "string",
+            "format": "regex",
+            "description": "The pattern a directory of this level's name matches."
+          },
+          "file_pattern": {
+            "type": "string",
+            "format": "regex",
+            "description": "For a level that holds only loose files (figures): the pattern every file name matches."
+          },
+          "files": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "The files a directory of this level holds. A name may hold {module_type}, {version}, {parameterisation}, {model} or {category}: the enclosing directories' names. A file matching none of the lists or patterns is an error.",
+            "properties": {
+              "required": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Files every directory of the level has."
+              },
+              "optional": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Files a directory of the level may have."
+              },
+              "required_unless_supermodule": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Required unless the version is a supermodule (its config's module_format)."
+              },
+              "required_if_supermodule": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Required when the version is a supermodule."
+              },
+              "generated": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Files the tools write here, not committed."
+              },
+              "generated_note": {
+                "type": "string",
+                "description": "How the generated files are made."
+              },
+              "data_file_pattern": {
+                "type": "string",
+                "format": "regex",
+                "description": "Further files allowed: any name matching it."
+              },
+              "ignored_pattern": {
+                "type": "string",
+                "format": "regex",
+                "description": "Names not checked at all (run archives, build output)."
+              }
+            }
+          },
+          "directories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The subdirectories allowed: level names, or literal directory names that subdirectory_levels maps to a level or that are themselves level names."
+          },
+          "required_directories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Subdirectories every directory of the level has."
+          },
+          "subdirectory_levels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Literal subdirectory name -> the level it is checked as."
+          },
+          "subdirectories": {
+            "type": "object",
+            "description": "Literal subdirectories checked here rather than as a level of their own.",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "description": {
+                  "type": "string"
+                },
+                "file_pattern": {
+                  "type": "string",
+                  "format": "regex"
+                },
+                "required": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "index_keys": {
+                  "type": "object",
+                  "description": "The keys of the subdirectory's index file's entries. Open."
+                }
+              }
+            }
+          },
+          "min_children": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The fewest subdirectories a directory of the level has."
+          },
+          "generated": {
+            "type": "boolean",
+            "description": "Written by the tools and not committed: not checked."
+          },
+          "unchecked": {
+            "type": "boolean",
+            "description": "Committed but its contents are not checked."
+          },
+          "parameters_note": {
+            "type": "string",
+            "description": "How this level's parameters files are laid out, for people."
+          },
+          "parameters_columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The fields of each parameter in this level's parameters files."
+          }
+        }
+      },
+      "description": "Level name -> level. A level with a path is a root."
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Rule name -> the rule, in words. Each is checked by a test of that name in the module testing; a rule with no test is documentation."
+    },
+    "spec_keys": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Which keys go in which of a version's two spec files.",
+      "properties": {
+        "both": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "verification_config": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tests": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "config_entry_record_keys": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Record-keeping keys a version's config entry has -> what each holds."
+    },
+    "nn_versions_allowed": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "<path>/<version> exempt from the nn-version rule -> why."
+    }
+  }
+}

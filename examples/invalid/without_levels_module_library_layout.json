@@ -1,0 +1,5 @@
+{
+  "title": "A flat module library",
+  "description": "Each module type holds its versions directly; one parameters file per version.",
+  "version": 1
+}
