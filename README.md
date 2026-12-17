@@ -24,7 +24,7 @@ Each version is a tag, `vMAJOR.MINOR.PATCH`. Pin a tag (or its commit), never `m
 files against the schemas at that tag:
 
 ```
-git clone --branch v0.1.0 https://github.com/physiomelinks/physiome_schemas
+git clone --branch v0.2.0 https://github.com/physiomelinks/physiome_schemas
 ```
 
 A schema's `$id` is `https://github.com/physiomelinks/physiome_schemas/schemas/<name>.schema.json`.
