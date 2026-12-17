@@ -1,0 +1,57 @@
+{
+  "protocol_info": {
+    "pre_times": [
+      0.0
+    ],
+    "sim_times": [
+      [
+        1.0
+      ]
+    ],
+    "params_to_change": {}
+  },
+  "data_items": [
+    {
+      "data_item_name": "MAP",
+      "data_type": "constant",
+      "operands": [
+        "Systemic_T/u"
+      ],
+      "operation": "mean",
+      "unit": "mmHg",
+      "value": 93.0,
+      "std": 5.0
+    }
+  ],
+  "input_items": [
+    {
+      "data_item_name": "CO",
+      "value": 0.0001,
+      "std": 1e-05,
+      "unit": "m3_per_s",
+      "data_reference": "Toy2026"
+    },
+    {
+      "data_item_name": "breaths",
+      "data_type": "series",
+      "value": [
+        0,
+        1,
+        0,
+        0,
+        1,
+        0
+      ],
+      "obs_dt": 0.25,
+      "unit": "dimensionless",
+      "comment": "breath-start marker"
+    },
+    {
+      "data_item_name": "P_vent",
+      "data_type": "series",
+      "unit": "cmH2O",
+      "t_path": "data/case3_t.npy",
+      "value_path": "data/case3_P.npy"
+    }
+  ]
+}
