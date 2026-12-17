@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Minor: obs_data's chained-emulator keys, from libcuflynx (physiomelinks/circulatory_autogen#744, by Rashmini). protocol_info gains `subexperiment_types` (a type label per sub-experiment), `emulator_ranges` (per type: the sim_times, pre_times, inputs and params_to_change ranges emulator training samples, a params_to_change range being a {min, max} or a shape range over a protocol_shapes entry's fields) and `emulator_types` (per type: `start_states`, and `end_states` "emulated" or "start"). Examples: one valid chained-emulator protocol, and two invalid ones (a range without max; an unknown end_states).
+
 Minor: an obs_data input item may be a series (`data_type: series`, a `value` list with `obs_dt`, or `t_path` and `value_path`), which a python derivation reads (libcuflynx #824; one valid and one invalid example).
 
 The plot types `pooled` and `pooled_vs_exp_name` (a constant on one figure with every constant of its label, against the params_to_change value that varies across them or against its experiment's label) replace `separate_vs_subexp` and `separate_vs_params_to_change`, which no release had, and the constant default is `horizontal`, plus `pooled` when another constant shares its label (`pooled` only in another unit). New data_item key `plot_vs` (string or null): the params_to_change key a pooled figure is drawn against (Q-0383). Examples: the plot_type list example uses `pooled` and `plot_vs`; an invalid one has a numeric `plot_vs`.
