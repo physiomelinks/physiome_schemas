@@ -1,0 +1,44 @@
+{
+ "input": [],
+ "output": {
+  "data": [
+   {
+    "id": "t",
+    "name": "main/t"
+   },
+   {
+    "id": "x",
+    "name": "main/x"
+   },
+   {
+    "id": "y",
+    "name": "main/y"
+   },
+   {
+    "id": "z",
+    "name": "main/z"
+   }
+  ],
+  "plots": [
+   {
+    "xAxisTitle": "t",
+    "xValue": "t",
+    "yAxisTitle": "x",
+    "yValue": "x"
+   },
+   {
+    "xAxisTitle": "x",
+    "xValue": "x",
+    "yAxisTitle": "y",
+    "yValue": "y"
+   },
+   {
+    "xAxisTitle": "x",
+    "xValue": "x",
+    "yAxisTitle": "z",
+    "yValue": "z"
+   }
+  ]
+ },
+ "parameters": []
+}

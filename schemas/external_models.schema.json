@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/physiomelinks/physiome_schemas/schemas/external_models.schema.json",
+  "title": "External models coupled to a generated C++ model",
+  "description": "external_models.json in the folder of a generated C++ model (model_type: cpp) whose module array has a row with a Python external model (api transport 'python'). The cpp generator writes it with the C interface (model0d_capi.cpp) in CppGenerator._write_external_models (generators/cpp/generator.py); cuflynx-couple reads it (coupling/model0d_lib.py load_info and Model0dLibrary, coupling/runner.py run_coupled, describe and _External). A model with no python-transport row gets no such file. Every key below is always written. The file is closed (additionalProperties false) because the generator writes every key and nothing else adds any: it is regenerated with the model, not edited. The one version key, capi_version, is the version of the C interface, not of this file's keys: the reader refuses any other value than the one its own libcuflynx uses (CAPI_VERSION, now 1) and says to regenerate. Paths are absolute where the model was generated.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "capi_version",
+    "model_name",
+    "library",
+    "solver",
+    "pre_time",
+    "sim_time",
+    "dt_output",
+    "output_dir",
+    "external_models"
+  ],
+  "properties": {
+    "capi_version": {
+      "const": 1,
+      "description": "Version of the C interface (templates/model0d_capi.cpp.j2) the model was generated with. cuflynx-couple refuses the file, and the built library, when it is not the version of the running libcuflynx; regenerate the model."
+    },
+    "model_name": {
+      "type": "string",
+      "description": "The model's name: the file_prefix without a trailing '_0d'. Shown by cuflynx-couple."
+    },
+    "library": {
+      "const": "model0d_capi",
+      "description": "The CMake target of the shared library holding the C interface (LIB_TARGET in coupling/model0d_lib.py)."
+    },
+    "solver": {
+      "enum": [
+        "CVODE",
+        "RK4",
+        "explEul",
+        "Heun",
+        "midpoint"
+      ],
+      "description": "The solver of the generated 0D model (the solver_info solver; SUPPORTED_SOLVERS of the cpp generator). Shown by cuflynx-couple --check; the solver chosen when the run is created can be overridden by the command line."
+    },
+    "pre_time": {
+      "type": "number",
+      "description": "Seconds simulated before output starts (the user inputs' pre_time; 0 when unset). A coupled run ends at pre_time + sim_time unless t_end is given."
+    },
+    "sim_time": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "Seconds of logged simulation (the user inputs' sim_time), or null when the user inputs set none; the run then needs t_end on the command line."
+    },
+    "dt_output": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Output sampling step in seconds (the user inputs' dt)."
+    },
+    "output_dir": {
+      "type": "string",
+      "description": "Default directory for the 0D output files of a coupled run, with a trailing slash. An absolute path where the model was generated; the command line can override it."
+    },
+    "external_models": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/external_model"
+      },
+      "description": "One entry per Python external model, in module array order. The reader refuses an empty list, but the generator writes one only when the module array has a python-transport row."
+    }
+  },
+  "$defs": {
+    "external_model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "row",
+        "name",
+        "file",
+        "class",
+        "parameters",
+        "coupling_dt",
+        "subiterations",
+        "tol",
+        "relaxation",
+        "variables"
+      ],
+      "description": "One Python external model: the module array row it comes from, its class and what it exchanges with the 0D model. Always written whole.",
+      "properties": {
+        "row": {
+          "type": "string",
+          "description": "The module array row (instance name) of the external model."
+        },
+        "name": {
+          "type": "string",
+          "description": "The api block's name, else the row name."
+        },
+        "file": {
+          "type": "string",
+          "description": "Absolute path of the Python file defining the class (the api's python.file, taken relative to its module config)."
+        },
+        "class": {
+          "type": "string",
+          "description": "Name of the class in that file. cuflynx-couple builds it with params, neighbours, comm and info, and calls initial_outputs() and step()."
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "The module's constants for this row, from the parameters file, by name, passed to the class as params. Which names exist depends on the module."
+        },
+        "coupling_dt": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Seconds between exchanges. A coupling_dt constant of the module in the parameters file overrides the api block's, which defaults to dt. A run steps with the smallest over all external models."
+        },
+        "subiterations": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Most iterations per coupling step to converge an implicit exchange; 0 (default) is explicit coupling. A run uses the largest over all external models."
+        },
+        "tol": {
+          "type": "number",
+          "description": "Convergence tolerance of the subiterations (default 1e-8). A run uses the smallest."
+        },
+        "relaxation": {
+          "type": "number",
+          "description": "Relaxation factor of the subiterations (default 1.0). A run uses the smallest."
+        },
+        "variables": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exchange_variable"
+          },
+          "description": "The port variables the model exchanges, in the order of the C interface's exchange table."
+        }
+      }
+    },
+    "exchange_variable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "variable",
+        "exchange_index",
+        "direction",
+        "units",
+        "neighbours"
+      ],
+      "description": "One port variable of an external model and the 0D variables it is connected to. Always written whole.",
+      "properties": {
+        "variable": {
+          "type": "string",
+          "description": "The port variable's name; the class's initial_outputs() and step() return a value for each 'from_external' one under this name."
+        },
+        "exchange_index": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Index of this variable in the C interface's exchange table, across all external models."
+        },
+        "direction": {
+          "enum": [
+            "to_external",
+            "from_external"
+          ],
+          "description": "'to_external': the 0D model computes it and hands it to the external model. 'from_external': the external model sets it in the 0D model. Inferred from the connected CellML variables unless the api block sets it."
+        },
+        "units": {
+          "type": "string",
+          "description": "The CellML units of the variable on the 0D side; '' when none are recorded."
+        },
+        "neighbours": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The connected 0D modules, in module array order. The variable has one value per neighbour (a single returned value is repeated for all)."
+        }
+      }
+    }
+  }
+}

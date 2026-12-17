@@ -1,0 +1,49 @@
+{
+ "step": "by_hand",
+ "step_dir": "/path/to/study/run/by_hand",
+ "kind": "set",
+ "status": "done",
+ "model": null,
+ "place": "",
+ "started": "2026-12-06T12:51:53",
+ "finished": "2026-12-06T12:51:54",
+ "duration_s": 0.834,
+ "calibrated": [],
+ "fixed": [],
+ "inputs": {
+  "settings": {
+   "path": "/path/to/study/wf/calibration_workflow.json",
+   "sha256": "e847c5a02b537d75f4dddecc2c7889788a308ef57fd5a277ceb65d26d217c338"
+  }
+ },
+ "set": [
+  {
+   "module": "mod__C",
+   "param": "k",
+   "model_name": "k_mod__C",
+   "target_model_name": "k_mod__C",
+   "target_host_name": "mod__C/k",
+   "target_parameterisation_name": "C/k",
+   "value": 1.0,
+   "units": "dimensionless",
+   "origin": "set_by_hand",
+   "reason": "the gain is one"
+  },
+  {
+   "module": "mod__A",
+   "param": "p",
+   "model_name": "p_mod__A",
+   "target_model_name": "p_mod__A",
+   "target_host_name": "mod__A/p",
+   "target_parameterisation_name": "A/p",
+   "value": 2.2000000007824267,
+   "units": "dimensionless",
+   "origin": "set_by_hand",
+   "reason": "ten percent more",
+   "scale": 1.1,
+   "of": "fit_a",
+   "base": 2.000000000711297
+  }
+ ],
+ "thetas": []
+}

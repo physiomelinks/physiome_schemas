@@ -1,0 +1,74 @@
+{
+  "file_prefix": "Lotka_Volterra",
+  "module_library_dirs": [
+    "../physiome-modules/modules"
+  ],
+  "external_modules_dir": "module_config",
+  "use_builtin_modules": false,
+  "model_type": "casadi_python",
+  "solver": "casadi_integrator",
+  "solver_info": {
+    "method": "cvodes",
+    "max_step_size": 0.001,
+    "reltol": 1e-08,
+    "jit": true
+  },
+  "param_id_method": "multi_start_sp_minimize",
+  "do_ad": true,
+  "dt": 0.01,
+  "pre_time": 0,
+  "sim_time": null,
+  "param_id_obs_path": "resources/Lotka_Volterra_obs_data.json",
+  "operation_funcs_external_path": "funcs_user/my_operation_funcs.py",
+  "DEBUG": true,
+  "optimiser_options": {
+    "num_starts": 10,
+    "start_sampling": "sobol",
+    "seed": 0,
+    "cost_type": "gaussian_MLE",
+    "my_own_option": 1
+  },
+  "debug_optimiser_options": {
+    "num_starts": 4
+  },
+  "do_uq": true,
+  "UQ_options": {
+    "method": "mcmc",
+    "library": "pymc",
+    "pymc_method": "smc",
+    "num_walkers": null
+  },
+  "do_sensitivity": true,
+  "sa_options": {
+    "method": "local",
+    "gradient_method": "AD",
+    "output_dir": "sobol"
+  },
+  "do_param_reduction": true,
+  "param_reduction_options": {
+    "method": "manual",
+    "parameters": [
+      "a/b"
+    ],
+    "reason": "expert"
+  },
+  "do_ia": true,
+  "ia_options": {
+    "method": "profile_likelihood",
+    "num_points": 20,
+    "optimiser_options": {
+      "num_calls_to_function": 50
+    }
+  },
+  "do_emulation": true,
+  "use_emulator": false,
+  "emulator_settings": {
+    "models": "default",
+    "num_train_samples": 64,
+    "out_of_bounds": "clip"
+  },
+  "override_best_param_vals_for_ia": [
+    1.0,
+    2.0
+  ]
+}

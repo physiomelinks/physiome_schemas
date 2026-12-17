@@ -1,0 +1,27 @@
+{
+ "step": "by_hand",
+ "step_dir": "/path/to/study/run/by_hand",
+ "kind": "set",
+ "status": "done",
+ "model": null,
+ "place": "",
+ "started": "2026-12-06T12:51:53",
+ "finished": "2026-12-06T12:51:54",
+ "duration_s": 0.834,
+ "calibrated": [],
+ "fixed": [],
+ "inputs": {
+  "settings": {
+   "path": "/path/to/study/wf/calibration_workflow.json",
+   "sha256": "e847c5a02b537d75f4dddecc2c7889788a308ef57fd5a277ceb65d26d217c338"
+  }
+ },
+ "set": [],
+ "thetas": [
+  {
+   "entry": "gain",
+   "theta": 1.2,
+   "reason": "slider position"
+  }
+ ]
+}

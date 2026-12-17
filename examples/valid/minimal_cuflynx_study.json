@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "study_name": "demo",
+  "file_prefix": "demo",
+  "yaml_inputs": {},
+  "updated": "2026-12-06T12:50:24",
+  "libcuflynx_version": "0.4.1"
+}

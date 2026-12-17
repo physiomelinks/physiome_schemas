@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Minor: seven new schemas, for shared files that had none (Q-0286): `user_inputs` (`user_inputs.yaml`, checked as the loaded YAML), `cuflynx_study` (the study manifest), `step_result` and `workflow_result` (a calibration workflow run's results), `emulator_metadata`, `external_models` (C++ coupling) and `simulation` (OpenCOR's `simulation.json` in an OMEX archive, a draft 2020-12 copy of the check in OpenCOR's webapp). Each accepts what its writers write today; the descriptions say which keys are always written, and what the readers check beyond the schema.
+
 ## 0.2.0 — 2026-12-17
 
 Minor: a module array connection may name the port types it couples. An entry of `inp_instances` or `out_instances` may be `{"name": ..., "port_types": [...]}` as well as a plain name; without `port_types` a connection couples every port type the two instances share, as before. Every existing file stays valid.

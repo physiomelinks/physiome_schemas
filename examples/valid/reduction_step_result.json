@@ -1,0 +1,36 @@
+{
+ "step": "reduce",
+ "step_dir": "/path/to/study/run/reduce",
+ "kind": "reduction",
+ "status": "done",
+ "model": null,
+ "place": "",
+ "started": "2026-12-06T12:51:36",
+ "finished": "2026-12-06T12:51:36",
+ "duration_s": 0.004,
+ "calibrated": [],
+ "fixed": [],
+ "inputs": {
+  "settings": {
+   "path": "/path/to/study/wf/calibration_workflow.json",
+   "sha256": "bc6ace59bbda911a03c062521d8d9e8ea8e92c2532ce50749c3282fcc1c86bd0"
+  }
+ },
+ "sensitivity_step": "screen",
+ "reduction": {
+  "method": "sobol",
+  "n_params": 1,
+  "index_type": "ST",
+  "criterion": "max",
+  "threshold": 0.05
+ },
+ "selected": [
+  {
+   "parameter": "mod__C/q",
+   "score": 1.007917082891085
+  }
+ ],
+ "kept_rows": 1,
+ "params_for_id": "/path/to/study/run/reduce/reduce_params_for_id.json",
+ "report": "/path/to/study/run/reduce/param_reduction.json"
+}

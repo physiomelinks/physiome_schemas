@@ -1,0 +1,79 @@
+{
+  "DEBUG": false,
+  "input_param_file": "3compartment_parameters.json",
+  "model_type": "cellml",
+  "param_id_method": "CMA-ES",
+  "do_ad": false,
+  "pre_time": 20,
+  "sim_time": 2,
+  "couple_to_1d": false,
+  "dt": 0.01,
+  "solver": "CVODE_myokit",
+  "solver_info": {
+    "MaximumStep": 0.0001
+  },
+  "param_id_obs_path": "resources/3compartment_obs_data.json",
+  "do_sensitivity": false,
+  "optimiser_options": {
+    "num_calls_to_function": 2000,
+    "cost_convergence": 0.001,
+    "max_patience": 10,
+    "cost_type": "gaussian_MLE"
+  },
+  "debug_optimiser_options": {
+    "num_calls_to_function": 30,
+    "cost_convergence": 0.001,
+    "cost_type": "gaussian_MLE"
+  },
+  "do_uq": false,
+  "UQ_options": {
+    "method": "mcmc",
+    "library": "emcee",
+    "num_steps": 1000,
+    "num_walkers": 64,
+    "burn_in": 0.5,
+    "cost_type": "gaussian_MLE",
+    "cost_convergence": 0.001
+  },
+  "debug_UQ_options": {
+    "method": "mcmc",
+    "library": "emcee",
+    "num_steps": 5,
+    "num_walkers": 40,
+    "burn_in": 0.5,
+    "cost_type": "gaussian_MLE",
+    "cost_convergence": 0.001
+  },
+  "sa_options": {
+    "method": "sobol",
+    "sample_type": "saltelli",
+    "num_samples": 256,
+    "include_prediction_items": false
+  },
+  "do_param_reduction": false,
+  "param_reduction_options": {
+    "method": "pca"
+  },
+  "do_ia": false,
+  "ia_options": {
+    "method": "Laplace"
+  },
+  "do_emulation": false,
+  "use_emulator": false,
+  "emulator_settings": {
+    "models": "default",
+    "num_train_samples": 128,
+    "reuse_samples": false,
+    "sample_type": "sobol",
+    "log_scale_params": false,
+    "random_seed": 0,
+    "test_fraction": 0.2,
+    "n_splits": 5,
+    "n_iter": 10,
+    "min_r2": 0.9,
+    "out_of_bounds": "error",
+    "fd_rel_step": 0.001,
+    "include_prediction_items": false
+  },
+  "plot_predictions": true
+}

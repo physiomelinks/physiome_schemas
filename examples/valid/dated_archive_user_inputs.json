@@ -1,0 +1,73 @@
+{
+  "file_prefix": "3compartment",
+  "input_param_file": "3compartment_parameters.json",
+  "resources_dir": "/path/to/study/resources",
+  "study_name": "3compartment",
+  "write_cuflynx_study": true,
+  "couple_to_1d": false,
+  "param_id_method": "CMA-ES",
+  "do_ad": false,
+  "param_id_output_dir": "/path/to/study/param_id_output",
+  "generated_models_dir": "/path/to/study/generated_models",
+  "generated_models_subdir": "/path/to/study/generated_models/3compartment",
+  "model_type": "cellml",
+  "model_path": "/path/to/study/generated_models/3compartment/3compartment.cellml",
+  "uncalibrated_model_path": "/path/to/study/generated_models/3compartment/3compartment.cellml",
+  "dt": 0.01,
+  "pre_time": 0.0,
+  "sim_time": null,
+  "solver_info": {
+    "solver": "CVODE_myokit",
+    "MaximumStep": 0.001,
+    "rtol": 1e-06,
+    "atol": 1e-08,
+    "method": "CVODE"
+  },
+  "DEBUG": false,
+  "UQ_options": {},
+  "plot_predictions": true,
+  "external_modules_dir": null,
+  "module_library_dirs": null,
+  "use_builtin_modules": true,
+  "sa_options": {
+    "method": "sobol",
+    "num_samples": 32,
+    "sample_type": "saltelli",
+    "output_dir": "/path/to/study/param_id_output/sensitivity"
+  },
+  "do_param_reduction": false,
+  "param_reduction_options": {
+    "method": "pca",
+    "sensitivity_dir": "/path/to/study/param_id_output/sensitivity",
+    "output_dir": "/path/to/study/param_id_output/sensitivity/param_reduction"
+  },
+  "do_ia": false,
+  "ia_options": {
+    "method": "Laplace"
+  },
+  "do_emulation": false,
+  "use_emulator": false,
+  "emulator_settings": {
+    "emulator_dir": null,
+    "model_serialiser": "auto",
+    "models": "default",
+    "num_train_samples": 128,
+    "reuse_samples": false,
+    "sample_type": "sobol",
+    "num_stages": 1,
+    "frac_per_stage": null,
+    "method_per_stage": null,
+    "weight_per_stage": null,
+    "log_scale_params": false,
+    "random_seed": 0,
+    "test_fraction": 0.2,
+    "n_splits": 5,
+    "n_iter": 10,
+    "classifier_n_iter": 4,
+    "tuning_metric": "r2",
+    "include_prediction_items": false
+  },
+  "optimiser_options": {},
+  "vessels_csv_abs_path": "/path/to/study/resources/3compartment_module_array.csv",
+  "parameters_csv_abs_path": "/path/to/study/resources/3compartment_parameters.json"
+}

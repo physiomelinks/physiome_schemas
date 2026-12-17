@@ -1,0 +1,220 @@
+{
+ "input": [
+  {
+   "defaultValue": 1000,
+   "id": "sp",
+   "maximumValue": 1500,
+   "minimumValue": 0,
+   "name": "Stimulation period"
+  },
+  {
+   "id": "g_pCa",
+   "name": "g_PCa",
+   "defaultValue": 0,
+   "minimumValue": 0,
+   "maximumValue": 2,
+   "stepValue": 0.01
+  }
+ ],
+ "output": {
+  "data": [
+   {
+    "id": "time",
+    "name": "environment/time"
+   },
+   {
+    "id": "V",
+    "name": "membrane/V"
+   },
+   {
+    "id": "i_K1",
+    "name": "inward_rectifier_potassium_current/i_K1"
+   },
+   {
+    "id": "i_Kr",
+    "name": "rapid_time_dependent_potassium_current/i_Kr"
+   },
+   {
+    "id": "i_Ks",
+    "name": "slow_time_dependent_potassium_current/i_Ks"
+   },
+   {
+    "id": "i_to",
+    "name": "transient_outward_current/i_to"
+   }
+  ],
+  "plots": [
+   {
+    "xAxisTitle": "Time (ms)",
+    "xValue": "time",
+    "yAxisTitle": "Membrane potential (mV)",
+    "yValue": "V",
+    "name": "<i>V</i>",
+    "additionalTraces": [
+     {
+      "xValue": "time",
+      "yValue": "V_ext"
+     },
+     {
+      "xValue": "time",
+      "yValue": "V_ext_1"
+     }
+    ]
+   },
+   {
+    "name": "<i>I<sub>K1</sub></i> + <i>I<sub>K,r</sub></i> + <i>I<sub>K,s</sub></i> + <i>I<sub>to</sub></i>",
+    "xAxisTitle": "Time (ms)",
+    "xValue": "time",
+    "yAxisTitle": "Current (pA/pF)",
+    "yValue": "i_K1+i_Kr+i_Ks+i_to",
+    "additionalTraces": [
+     {
+      "xValue": "time",
+      "yValue": "IK1_ext+IKr_ext+IKs_ext+Ito_ext"
+     }
+    ]
+   }
+  ],
+  "externalData": [
+   {
+    "data": [
+     {
+      "id": "IK1_ext",
+      "name": "IK1"
+     },
+     {
+      "id": "IKr_ext",
+      "name": "IKr"
+     },
+     {
+      "id": "IKs_ext",
+      "name": "IKs"
+     },
+     {
+      "id": "Ito_ext",
+      "name": "Ito"
+     }
+    ],
+    "dataSeries": [
+     {
+      "name": "IK1",
+      "values": [
+       0.11198287819864988,
+       0.16962565384188075,
+       0.18820488261181145,
+       0.17630490695595855,
+       0.2044791568283643
+      ]
+     },
+     {
+      "name": "IKr",
+      "values": [
+       1.077775183441602e-06,
+       1.2294635039774303e-07,
+       2.7058615858107273e-07,
+       4.891471440023386e-07,
+       7.676874338927311e-07
+      ]
+     },
+     {
+      "name": "IKs",
+      "values": [
+       -8.846520031589901e-07,
+       -1.1409782122973606e-06,
+       -3.6638378819661254e-06,
+       -4.901004656259341e-06,
+       -5.585762248453684e-06
+      ]
+     },
+     {
+      "name": "Ito",
+      "values": [
+       6.08119057662264e-07,
+       7.05780289781417e-10,
+       1.6064769883748817e-09,
+       2.557850690960961e-09,
+       4.071574948925336e-09
+      ]
+     }
+    ],
+    "description": "External data 2be12681860a4807",
+    "voiExpression": "voi",
+    "voiValues": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   {
+    "data": [
+     {
+      "id": "V_ext",
+      "name": "V"
+     }
+    ],
+    "dataSeries": [
+     {
+      "name": "V",
+      "values": [
+       -84.60641508434267,
+       -84.61859936848403,
+       -81.85839819033104,
+       -88.41102262418178,
+       -86.504468654753
+      ]
+     }
+    ],
+    "description": "External data 83a4d15461d47ef8",
+    "voiExpression": "1000*voi",
+    "voiValues": [
+     0,
+     0.001,
+     0.002,
+     0.003,
+     0.004
+    ]
+   },
+   {
+    "data": [
+     {
+      "id": "V_ext_1",
+      "name": "V"
+     }
+    ],
+    "dataSeries": [
+     {
+      "name": "V",
+      "values": [
+       -84.60641508434267,
+       -86.37869338899648,
+       13.374125945330032,
+       23.949573814304756,
+       21.494660319488947
+      ]
+     }
+    ],
+    "description": "External data 5918705e908c6350",
+    "voiExpression": "voi",
+    "voiValues": [
+     0,
+     10,
+     20,
+     30,
+     40
+    ]
+   }
+  ]
+ },
+ "parameters": [
+  {
+   "name": "membrane/stim_period",
+   "value": "sp"
+  },
+  {
+   "name": "calcium_pump_current/g_pCa",
+   "value": "g_pCa"
+  }
+ ]
+}

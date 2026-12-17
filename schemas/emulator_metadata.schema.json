@@ -1,0 +1,370 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/physiomelinks/physiome_schemas/schemas/emulator_metadata.schema.json",
+  "title": "Metadata of a trained emulator bundle",
+  "description": "emulator_metadata.json in a trained emulator's directory, next to emulator.joblib, training_data.npz and emulator_validation.npz (libcuflynx.emulators.emulator_bundle.EmulatorBundle.save). The emulator trainer (do_emulation, emulator_trainer.py) writes it once per training run. libcuflynx reads it whenever the emulator is used (EmulatorBundle.load: the emulator solver helper, calibration, sensitivity and UQ with use_emulator, and reuse_samples refits), and the workflow figure input 'emulator_validation' reads its feature_r2, feature_rmse and feature_nrmse. The file has no version key. A bundle from an older libcuflynx lacks the later keys, so the reader requires only the eight keys in 'required' (REQUIRED_META_KEYS) and the rest are optional here. It is open (additionalProperties true) because with no version to refuse a newer key by, readers ignore keys they do not know; the nested settings, design, fingerprint and provenance objects are open for the same reason. Several arrays are parallel (one entry per feature, or per parameter entry). JSON Schema cannot express equal lengths and the reader does not check them. A statistic that is not finite is written as null; libcuflynx 0.8.1 and earlier wrote it as a bare NaN, which strict JSON parsers refuse.",
+  "type": "object",
+  "required": [
+    "param_entry_labels",
+    "param_mins",
+    "param_maxs",
+    "feature_labels",
+    "feature_r2",
+    "x_scale",
+    "y_scale",
+    "fingerprint"
+  ],
+  "properties": {
+    "param_entry_labels": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The label of each theta slot (one per params_for_id entry), in theta order. Always written. A run that uses the emulator must calibrate exactly these (check_matches)."
+    },
+    "param_mins": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "description": "Lower bound of each theta slot in real units: the lower edge of the training box. Always written. Evaluating below it is refused, clipped or warned about, by emulator_settings.out_of_bounds."
+    },
+    "param_maxs": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "description": "Upper bound of each theta slot; see param_mins. Always written."
+    },
+    "param_names": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "description": "For each theta slot, the model parameter names it sets (a slot may drive several). Written by the trainer; the emulator solver helper reads it, [] when absent."
+    },
+    "has_modifiers": {
+      "type": "boolean",
+      "description": "True when a params_for_id entry is a modifier, whose theta slot is not the parameter value itself. Written by the trainer; the emulator solver helper reads it, false when absent."
+    },
+    "param_defaults": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number"
+      },
+      "description": "The model's default value of each parameter (and each modifier target and input) at training time, by name, so the emulator can serve them without the model. Written by the trainer; the emulator solver helper reads it, {} when absent."
+    },
+    "feature_labels": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The label of each scalar feature the emulator predicts: the data_item features first, then any prediction features. Always written."
+    },
+    "prediction_feature_labels": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The prediction features among feature_labels (always its last entries). Written only when the emulator was trained with emulator_settings.include_prediction_items; otherwise absent, read as []."
+    },
+    "feature_r2": {
+      "type": "array",
+      "items": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "description": "Held-out R2 of each feature, in feature_labels order. Always written. null (a feature with no variance) counts as the worst score in the min_r2 quality check."
+    },
+    "feature_rmse": {
+      "type": "array",
+      "items": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "description": "Held-out root-mean-square error, in the feature's units, for each entry of feature_labels, same order. null when it is not finite or was not recorded. Written by the trainer; an older bundle may lack the key."
+    },
+    "feature_mae": {
+      "type": "array",
+      "items": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "description": "Held-out mean absolute error, for each entry of feature_labels, same order. null when it is not finite or was not recorded. Written by the trainer; an older bundle may lack the key."
+    },
+    "feature_bias": {
+      "type": "array",
+      "items": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "description": "Held-out mean of prediction minus truth (positive: the emulator reads high), for each entry of feature_labels, same order. null when it is not finite or was not recorded. Written by the trainer; an older bundle may lack the key."
+    },
+    "feature_max_abs_error": {
+      "type": "array",
+      "items": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "description": "Largest held-out absolute error, for each entry of feature_labels, same order. null when it is not finite or was not recorded. Written by the trainer; an older bundle may lack the key."
+    },
+    "feature_nrmse": {
+      "type": "array",
+      "items": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "description": "Held-out RMSE divided by the feature's spread, so features in different units compare, for each entry of feature_labels, same order. null when it could not be computed (a feature with no spread has no NRMSE) or was not recorded. Written by the trainer; an older bundle may lack the key."
+    },
+    "x_scale": {
+      "$ref": "#/$defs/scale",
+      "description": "The affine map of theta (real units) onto the range the model was fitted in, (theta - shift) / span, one entry per theta slot. Always written."
+    },
+    "y_scale": {
+      "$ref": "#/$defs/scale",
+      "description": "The same map for the features, one entry per feature. Always written."
+    },
+    "model_name": {
+      "type": "string",
+      "description": "Name of the fitted emulator model that won the comparison (for example GaussianProcess). Written by the trainer; informational."
+    },
+    "model_serialiser": {
+      "type": "string",
+      "enum": [
+        "joblib",
+        "cloudpickle",
+        "dill"
+      ],
+      "description": "The pickle container that wrote emulator.joblib, recorded by EmulatorBundle.save so it is read back with the same one ('auto' is resolved to the one used). Written on every save; a bundle from an older libcuflynx lacks it and the reader then tries each in turn."
+    },
+    "design": {
+      "$ref": "#/$defs/design"
+    },
+    "settings": {
+      "type": "object",
+      "description": "The emulator_settings the emulator was trained with, reduced to scalars and lists of scalars (include_prediction_items is left out when false). min_r2, fd_rel_step and out_of_bounds are read again when the emulator is used and the using run names none. Written by the trainer. Open: it holds whatever emulator_settings keys the run set. Absent in a bundle from an older libcuflynx.",
+      "properties": {
+        "min_r2": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Lowest held-out R2 accepted when the emulator is used (default 0.9)."
+        },
+        "fd_rel_step": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Relative finite-difference step used with the emulator (default 0.001)."
+        },
+        "out_of_bounds": {
+          "enum": [
+            "error",
+            "warn",
+            "clip",
+            null
+          ],
+          "description": "What to do when theta is outside param_mins and param_maxs (default 'error')."
+        },
+        "model_serialiser": {
+          "enum": [
+            "auto",
+            "joblib",
+            "cloudpickle",
+            "dill",
+            null
+          ],
+          "description": "The serialiser asked for (default 'auto')."
+        }
+      },
+      "additionalProperties": true
+    },
+    "fingerprint": {
+      "$ref": "#/$defs/fingerprint"
+    },
+    "provenance": {
+      "type": "object",
+      "description": "Where the emulator came from. Written by the trainer, informational: no reader checks it. Open: some keys depend on the environment.",
+      "properties": {
+        "model_path": {
+          "type": "string",
+          "description": "Path of the model the emulator was trained against."
+        },
+        "model_type": {
+          "type": "string",
+          "description": "The model_type of that model (cellml, python, ...)."
+        },
+        "solver": {
+          "type": "string",
+          "description": "The solver the training simulations ran with."
+        },
+        "autoemulate_version": {
+          "type": "string",
+          "description": "Version of autoemulate that fitted it. Written only when autoemulate is installed."
+        },
+        "ca_git_sha": {
+          "type": "string",
+          "description": "Commit of the libcuflynx checkout that trained it. Written only when run from a checkout."
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "scale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shift",
+        "span"
+      ],
+      "description": "An affine scale, written by EmulatorBundle.make_scale. Closed: that function writes exactly these keys.",
+      "properties": {
+        "shift": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "The minimum of each column of the training data."
+        },
+        "span": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Maximum minus minimum of each column; 1 where that is 0."
+        }
+      }
+    },
+    "fingerprint": {
+      "type": "object",
+      "description": "Digests of everything the emulator was trained against. The reader (check_matches) refuses a bundle whose digest differs from the run's, and compares a digest only when the live run computes it too, so the object is open. Only inputs_sha256 is always written.",
+      "properties": {
+        "inputs_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Digest of the parameter labels and bounds, the obs_data operands, operations and data types, and the protocol (pre_times, sim_times, params_to_change). Always written."
+        },
+        "model_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Digest of the model file's bytes. Written only when the model file existed at training time. Compared only for a bundle with no model_content_sha256."
+        },
+        "model_content_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Digest of the model's content that does not depend on file names (a generated Python model hashes both its files). Written with model_sha256."
+        },
+        "prediction_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Digest of the predicted prediction items. Written only when the emulator predicts prediction features."
+        }
+      },
+      "additionalProperties": true
+    },
+    "design": {
+      "type": "object",
+      "description": "How the training samples were designed and how many were used. Written by the trainer. With reuse_samples the saved block is carried over and num_used, reused_samples and fit_random_seed are updated. Open: the reader ignores unknown keys. Absent in a bundle from an older libcuflynx.",
+      "properties": {
+        "sample_type": {
+          "type": "string",
+          "description": "The space-filling method of the first stage: sobol (default), latin_hypercube or random."
+        },
+        "stages": {
+          "type": "array",
+          "description": "The design stages in the order they ran. Written by a fresh training run.",
+          "items": {
+            "type": "object",
+            "required": [
+              "method",
+              "num_samples"
+            ],
+            "properties": {
+              "method": {
+                "enum": [
+                  "sobol",
+                  "latin_hypercube",
+                  "random",
+                  "gradient_weighted",
+                  "error_weighted"
+                ],
+                "description": "How the stage placed its points. The adaptive methods use the earlier stages' results and never come first."
+              },
+              "num_samples": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "How many samples the stage was asked for."
+              },
+              "weight": {
+                "type": "number",
+                "minimum": 0,
+                "description": "How strongly an adaptive stage follows its scores (default 1.0)."
+              },
+              "num_used": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "How many of the stage's samples survived; failed simulations drop out. Written after the stage ran."
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "num_stages": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Number of stages (default 1)."
+        },
+        "num_train_samples": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The number of samples asked for in total."
+        },
+        "num_used": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many samples were fitted."
+        },
+        "num_failed": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many simulations failed and were dropped."
+        },
+        "random_seed": {
+          "type": "integer",
+          "description": "The seed that drew the design."
+        },
+        "log_scale_params": {
+          "type": "boolean",
+          "description": "Whether the design was drawn on a log scale."
+        },
+        "reused_samples": {
+          "type": "boolean",
+          "description": "True when the fit reused samples a previous run simulated (reuse_samples), so none were simulated in this run."
+        },
+        "fit_random_seed": {
+          "type": "integer",
+          "description": "The seed of the fit and its train/test split. Written only when reused_samples is true."
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

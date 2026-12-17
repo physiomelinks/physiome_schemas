@@ -1,0 +1,172 @@
+{
+ "step": "fit_a",
+ "step_dir": "/path/to/study/run/fit_a",
+ "kind": "optimisation",
+ "status": "done",
+ "model": {
+  "module_type": "lin_a",
+  "version": "v1",
+  "parameterisation": "fit_a"
+ },
+ "place": "A",
+ "started": "2026-12-06T12:51:11",
+ "finished": "2026-12-06T12:51:24",
+ "duration_s": 12.561,
+ "calibrated": [
+  {
+   "module": "mod",
+   "param": "p",
+   "model_name": "p_mod",
+   "target_model_name": "p_mod__A",
+   "target_host_name": "mod__A/p",
+   "target_parameterisation_name": "A/p",
+   "value": 2.000000000711297,
+   "units": "dimensionless"
+  }
+ ],
+ "fixed": [],
+ "inputs": {
+  "obs_data": {
+   "path": "/path/to/study/wf/data/fit_a_obs_data.json",
+   "sha256": "bb5ec5e42f5707d2cda18a614eddff20902bcda452d182247b52e7f0632f91fc"
+  },
+  "params_for_id": {
+   "path": "/path/to/study/wf/data/fit_a_params_for_id.json",
+   "sha256": "00b4eca407ba26b64aff1569b3769e115602e503fa8b188d718101139bab6c36"
+  },
+  "parameters": {
+   "path": "/path/to/study/library/modules/lin_a/versions/v1/parameterisations/fit_a/fit_a_parameters.json",
+   "sha256": "68d174187e8415a4d77ba47bc4e4b05df46313197abc690dc8c1b0cedbb03931"
+  },
+  "settings": {
+   "path": "/path/to/study/wf/calibration_workflow.json",
+   "sha256": "8fa63d161121f57e8fc86a90f4dcfb818622ed518129e94a11c07d8958eda46a"
+  },
+  "module_library": {
+   "path": "/path/to/study/library/modules",
+   "sha256": "447ae1a59be1eb8291f7388d0693bc37c26d903e87b699c15f821cd972d6c618"
+  }
+ },
+ "method": "CMA-ES",
+ "best_cost": 2.5297141036382244e-15,
+ "point_estimate": "best_fit",
+ "best_fit": [
+  2.000000000711297
+ ],
+ "modifiers": [],
+ "priors": [],
+ "params_for_id_used": "/path/to/study/wf/data/fit_a_params_for_id.json",
+ "settings": {
+  "param_id_method": "CMA-ES",
+  "optimiser_options": {
+   "num_calls_to_function": 400,
+   "cost_convergence": 1e-14,
+   "max_patience": 60,
+   "seed": 1,
+   "cost_type": "gaussian_MLE"
+  },
+  "dt": 0.1,
+  "UQ_options": {
+   "num_steps": 200,
+   "num_walkers": 8,
+   "burn_in": 0.5
+  }
+ },
+ "solver_info": {
+  "solver": "CVODE_myokit",
+  "MaximumStep": 0.001,
+  "rtol": 1e-06,
+  "atol": 1e-08,
+  "method": "CVODE"
+ },
+ "generated": {
+  "model_path": "/path/to/study/run/fit_a/model/generated_models/fit_a/fit_a.cellml",
+  "flat_model_path": "/path/to/study/run/fit_a/model/generated_models/fit_a/fit_a_flat.cellml",
+  "parameters_path": "/path/to/study/run/fit_a/model/generated_models/fit_a/fit_a_parameters.json",
+  "resources_dir": "/path/to/study/run/fit_a/model/resources",
+  "generated_models_dir": "/path/to/study/run/fit_a/model/generated_models",
+  "inp_data_dict": {
+   "file_prefix": "fit_a",
+   "input_param_file": "fit_a_parameters.json",
+   "model_type": "cellml",
+   "resources_dir": "/path/to/study/run/fit_a/model/resources",
+   "generated_models_dir": "/path/to/study/run/fit_a/model/generated_models",
+   "DEBUG": false,
+   "write_cuflynx_study": false,
+   "module_library_dirs": [
+    "/path/to/study/library/modules"
+   ],
+   "use_builtin_modules": true,
+   "study_name": "fit_a",
+   "couple_to_1d": false,
+   "param_id_method": "CMA-ES",
+   "do_ad": false,
+   "param_id_output_dir": "/path/to/circulatory_autogen/param_id_output",
+   "generated_models_subdir": "/path/to/study/run/fit_a/model/generated_models/fit_a",
+   "model_path": "/path/to/study/run/fit_a/model/generated_models/fit_a/fit_a.cellml",
+   "uncalibrated_model_path": "/path/to/study/run/fit_a/model/generated_models/fit_a/fit_a.cellml",
+   "dt": 0.01,
+   "pre_time": 0.0,
+   "sim_time": null,
+   "solver_info": {
+    "solver": "CVODE_myokit",
+    "MaximumStep": 0.001,
+    "rtol": 1e-06,
+    "atol": 1e-08,
+    "method": "CVODE"
+   },
+   "UQ_options": {},
+   "plot_predictions": true,
+   "external_modules_dir": null,
+   "sa_options": {
+    "method": "sobol",
+    "num_samples": 32,
+    "sample_type": "saltelli",
+    "output_dir": "/path/to/circulatory_autogen/sensitivity_outputs/fit_a_SA_results"
+   },
+   "do_param_reduction": false,
+   "param_reduction_options": {
+    "method": "pca",
+    "sensitivity_dir": "/path/to/circulatory_autogen/sensitivity_outputs/fit_a_SA_results",
+    "output_dir": "/path/to/circulatory_autogen/sensitivity_outputs/fit_a_SA_results/param_reduction"
+   },
+   "do_ia": false,
+   "ia_options": {
+    "method": "Laplace"
+   },
+   "do_emulation": false,
+   "use_emulator": false,
+   "emulator_settings": {
+    "emulator_dir": null,
+    "model_serialiser": "auto",
+    "models": "default",
+    "num_train_samples": 128,
+    "reuse_samples": false,
+    "sample_type": "sobol",
+    "num_stages": 1,
+    "frac_per_stage": null,
+    "method_per_stage": null,
+    "weight_per_stage": null,
+    "log_scale_params": false,
+    "random_seed": 0,
+    "test_fraction": 0.2,
+    "n_splits": 5,
+    "n_iter": 10,
+    "classifier_n_iter": 4,
+    "tuning_metric": "r2",
+    "include_prediction_items": false
+   },
+   "optimiser_options": {},
+   "vessels_csv_abs_path": "/path/to/study/run/fit_a/model/resources/fit_a_module_array.json",
+   "parameters_csv_abs_path": "/path/to/study/run/fit_a/model/resources/fit_a_parameters.json"
+  }
+ },
+ "model_path": "/path/to/study/run/fit_a/model/generated_models/fit_a/fit_a.cellml",
+ "param_id_output_dir": "/path/to/study/run/fit_a/param_id/CMA-ES_fit_a_fit_a_obs_data",
+ "distribution_dir": "/path/to/study/run/fit_a/distribution",
+ "percent_error_vec": "/path/to/study/run/fit_a/param_id/CMA-ES_fit_a_fit_a_obs_data/percent_error_vec.npy",
+ "error_vec_names": "/path/to/study/run/fit_a/param_id/CMA-ES_fit_a_fit_a_obs_data/error_vec_names.npy",
+ "calibrated_model": "/path/to/study/run/fit_a/fit_a_calibrated.cellml",
+ "validation_results": null,
+ "validation": []
+}
