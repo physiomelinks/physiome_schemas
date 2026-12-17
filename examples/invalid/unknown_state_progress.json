@@ -1,0 +1,64 @@
+{
+ "schema_version": 1,
+ "kind": "emulation",
+ "state": "paused",
+ "started": "2026-12-03T02:05:35+00:00",
+ "updated": "2026-12-03T02:05:50+00:00",
+ "phases": [
+  {
+   "name": "sampling",
+   "state": "done",
+   "done": 32,
+   "total": 32,
+   "failed": 0,
+   "stage": 1,
+   "method": "sobol"
+  },
+  {
+   "name": "training",
+   "state": "done",
+   "done": 6,
+   "total": 6,
+   "failed": 0,
+   "metric": "r2",
+   "models": [
+    {
+     "name": "GaussianProcessMatern32",
+     "state": "done",
+     "score": 0.0,
+     "duration_s": 4.131
+    },
+    {
+     "name": "GaussianProcessRBF",
+     "state": "done",
+     "score": 0.0,
+     "duration_s": 3.427
+    },
+    {
+     "name": "RadialBasisFunctions",
+     "state": "done",
+     "score": 0.0,
+     "duration_s": 0.345
+    },
+    {
+     "name": "PolynomialRegression",
+     "state": "done",
+     "score": 0.0,
+     "duration_s": 0.464
+    },
+    {
+     "name": "MLP",
+     "state": "done",
+     "score": 0.5,
+     "duration_s": 0.783
+    },
+    {
+     "name": "EnsembleMLP",
+     "state": "done",
+     "score": 0.0,
+     "duration_s": 3.777
+    }
+   ]
+  }
+ ]
+}

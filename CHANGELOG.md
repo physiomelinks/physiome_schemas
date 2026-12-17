@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Minor: two schemas for files libcuflynx writes, moved from libcuflynx 0.8.1 (`src/libcuflynx/schemas/`): `provenance_graph` (`provenance_graph.json`, how each value of a calibration workflow run was set) and `progress` (`progress.json`, the live progress of a Sobol run, an emulator training or a profile likelihood). Their rules are unchanged; only their `$id` and titles name this repository. Examples: a provenance graph and a progress file libcuflynx wrote, and one invalid file each.
+
 ## 0.2.0 — 2026-12-17
 
 Minor: a module array connection may name the port types it couples. An entry of `inp_instances` or `out_instances` may be `{"name": ..., "port_types": [...]}` as well as a plain name; without `port_types` a connection couples every port type the two instances share, as before. Every existing file stays valid.
