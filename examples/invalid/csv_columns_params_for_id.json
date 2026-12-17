@@ -1,0 +1,6 @@
+{
+ "version": 1,
+ "params": [
+  {"vessel_name": "aortic_root", "param_name": "C", "param_type": "const", "min": 1e-09, "max": 1e-07, "name_for_plotting": "C_{ao}"}
+ ]
+}

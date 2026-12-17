@@ -1,0 +1,13 @@
+{
+ "derivations": [
+  {
+   "name": "R",
+   "inputs": {
+    "MAP": {
+     "data_item": "MAP"
+    }
+   },
+   "cellml": "derivations/r.cellml"
+  }
+ ]
+}

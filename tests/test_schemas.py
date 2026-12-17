@@ -2,8 +2,9 @@
 schema, and every file in examples/invalid fails it.
 
 An example's schema is found from its name: ``*_modules_config.json`` (module config),
-``*_module_array.json`` (module array), ``*_parameters.json`` (parameters) and
-``*_obs_data.json`` (obs_data).
+``*_module_array.json`` (module array), ``*_parameters.json`` (parameters), ``*_obs_data.json``,
+``*_params_for_id.json``, ``*_calibration_workflow.json``, ``*_derivations.json`` and
+``*_variable_mapping.json`` (a variable mapping CSV in its JSON form).
 """
 import json
 import pathlib
@@ -17,7 +18,11 @@ EXAMPLES = ROOT / 'examples'
 SUFFIXES = {'_modules_config.json': 'module_config',
             '_module_array.json': 'module_array',
             '_parameters.json': 'parameters',
-            '_obs_data.json': 'obs_data'}
+            '_obs_data.json': 'obs_data',
+            '_params_for_id.json': 'params_for_id',
+            '_calibration_workflow.json': 'calibration_workflow',
+            '_derivations.json': 'derivations',
+            '_variable_mapping.json': 'variable_mapping'}
 
 
 def _load(path):
