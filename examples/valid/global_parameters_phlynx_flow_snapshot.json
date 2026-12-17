@@ -1,0 +1,359 @@
+{
+ "id": "phlynx-flow-snapshot",
+ "version": "1.4.0",
+ "nodeData": [
+  {
+   "id": "dndnode_0",
+   "data": {
+    "name": "source",
+    "mathRef": "chain.cellml:source",
+    "moduleRef": "source:cellml_import_ro2f5kgsz",
+    "variables": [
+     {
+      "name": "t",
+      "units": "second",
+      "access": "access",
+      "value": "",
+      "type": "variable",
+      "data_reference": null
+     },
+     {
+      "name": "x",
+      "units": "mM",
+      "access": "access",
+      "value": "",
+      "type": "variable",
+      "data_reference": null,
+      "initialiser": "x_init",
+      "stateRole": "state"
+     },
+     {
+      "name": "k",
+      "units": "per_second",
+      "access": "access",
+      "value": "2",
+      "type": "constant",
+      "data_reference": null
+     },
+     {
+      "name": "x_init",
+      "units": "mM",
+      "access": "access",
+      "value": "1",
+      "type": "constant",
+      "data_reference": null
+     }
+    ],
+    "ports": [
+     {
+      "portType": "general_ports",
+      "label": "x__source",
+      "multiportType": "True",
+      "variables": [
+       "x"
+      ]
+     }
+    ],
+    "handles": [
+     {
+      "uid": "6ca61ee4-117c-4ff6-a56f-99b945e93948",
+      "side": "top",
+      "name": "relay",
+      "slotIndex": 3,
+      "variant": "default",
+      "type": "source"
+     }
+    ],
+    "mathHash": "math_203lobavxal"
+   },
+   "position": {
+    "x": 90.21102865120304,
+    "y": 324.11550106441234
+   },
+   "type": "instanceNode"
+  },
+  {
+   "id": "dndnode_1",
+   "data": {
+    "name": "relay",
+    "mathRef": "chain.cellml:relay",
+    "moduleRef": "relay:cellml_import_ro2f5kgsz",
+    "variables": [
+     {
+      "name": "t",
+      "units": "second",
+      "access": "access",
+      "value": "",
+      "type": "variable",
+      "data_reference": null
+     },
+     {
+      "name": "y",
+      "units": "mM",
+      "access": "access",
+      "value": "",
+      "type": "variable",
+      "data_reference": null,
+      "initialiser": "y_init",
+      "stateRole": "state"
+     },
+     {
+      "name": "u_in",
+      "units": "mM",
+      "access": "access",
+      "value": "",
+      "type": "boundary_condition",
+      "data_reference": null
+     },
+     {
+      "name": "T_relax",
+      "units": "second",
+      "access": "access",
+      "value": "1",
+      "type": "constant",
+      "data_reference": null
+     },
+     {
+      "name": "y_init",
+      "units": "mM",
+      "access": "access",
+      "value": "0",
+      "type": "constant",
+      "data_reference": null
+     }
+    ],
+    "ports": [
+     {
+      "portType": "general_ports",
+      "label": "x__source",
+      "multiportType": "True",
+      "variables": [
+       "u_in"
+      ]
+     },
+     {
+      "portType": "general_ports",
+      "label": "y__relay",
+      "multiportType": "True",
+      "variables": [
+       "y"
+      ]
+     }
+    ],
+    "handles": [
+     {
+      "uid": "0a68000e-d59f-4ba6-a913-6b2e020eedf7",
+      "side": "top",
+      "name": "sink",
+      "slotIndex": 3,
+      "variant": "default",
+      "type": "source"
+     },
+     {
+      "uid": "cf97bf3c-b28e-4975-9783-49f1d43d04c6",
+      "side": "bottom",
+      "name": "source",
+      "slotIndex": 3,
+      "variant": "default",
+      "type": "target"
+     }
+    ],
+    "mathHash": "math_21b7acd8qkn"
+   },
+   "position": {
+    "x": -290.21102865120304,
+    "y": -57.48351830119426
+   },
+   "type": "instanceNode"
+  },
+  {
+   "id": "dndnode_2",
+   "data": {
+    "name": "sink",
+    "mathRef": "chain.cellml:sink",
+    "moduleRef": "sink:cellml_import_ro2f5kgsz",
+    "variables": [
+     {
+      "name": "t",
+      "units": "second",
+      "access": "access",
+      "value": "",
+      "type": "variable",
+      "data_reference": null
+     },
+     {
+      "name": "z",
+      "units": "mM",
+      "access": "access",
+      "value": "",
+      "type": "variable",
+      "data_reference": null,
+      "initialiser": "z_init",
+      "stateRole": "state"
+     },
+     {
+      "name": "k",
+      "units": "per_second",
+      "access": "access",
+      "value": "1",
+      "type": "constant",
+      "data_reference": null
+     },
+     {
+      "name": "v",
+      "units": "mM",
+      "access": "access",
+      "value": "",
+      "type": "boundary_condition",
+      "data_reference": null
+     },
+     {
+      "name": "z_init",
+      "units": "mM",
+      "access": "access",
+      "value": "0",
+      "type": "constant",
+      "data_reference": null
+     }
+    ],
+    "ports": [
+     {
+      "portType": "general_ports",
+      "label": "y__relay",
+      "multiportType": "True",
+      "variables": [
+       "v"
+      ]
+     }
+    ],
+    "handles": [
+     {
+      "uid": "571de9a1-c1ca-48ad-987b-9f2d77c41b1d",
+      "side": "bottom",
+      "name": "relay",
+      "slotIndex": 3,
+      "variant": "default",
+      "type": "target"
+     }
+    ],
+    "mathHash": "math_1lw5umsq5oc"
+   },
+   "position": {
+    "x": 85.08337844769557,
+    "y": -444.11550106441234
+   },
+   "type": "instanceNode"
+  }
+ ],
+ "edges": [
+  {
+   "id": "dndnode_0--dndnode_1",
+   "type": "smoothstep",
+   "source": "dndnode_0",
+   "target": "dndnode_1",
+   "sourceHandle": "handle_6ca61ee4-117c-4ff6-a56f-99b945e93948",
+   "targetHandle": "handle_cf97bf3c-b28e-4975-9783-49f1d43d04c6",
+   "data": {
+    "couplings": [
+     {
+      "sourcePort": {
+       "portType": "general_ports",
+       "label": "x__source",
+       "multiportType": "True",
+       "variables": [
+        "x"
+       ]
+      },
+      "targetPort": {
+       "portType": "general_ports",
+       "label": "x__source",
+       "multiportType": "True",
+       "variables": [
+        "u_in"
+       ]
+      }
+     }
+    ]
+   },
+   "label": "",
+   "markerEnd": "arrowclosed",
+   "style": {
+    "strokeWidth": 5
+   },
+   "sourceX": 190.21106021750722,
+   "sourceY": 318.1154990278766,
+   "targetX": -190.21099708489885,
+   "targetY": 68.5165197141398
+  },
+  {
+   "id": "dndnode_1--dndnode_2",
+   "type": "smoothstep",
+   "source": "dndnode_1",
+   "target": "dndnode_2",
+   "sourceHandle": "handle_0a68000e-d59f-4ba6-a913-6b2e020eedf7",
+   "targetHandle": "handle_571de9a1-c1ca-48ad-987b-9f2d77c41b1d",
+   "data": {
+    "couplings": [
+     {
+      "sourcePort": {
+       "portType": "general_ports",
+       "label": "y__relay",
+       "multiportType": "True",
+       "variables": [
+        "y"
+       ]
+      },
+      "targetPort": {
+       "portType": "general_ports",
+       "label": "y__relay",
+       "multiportType": "True",
+       "variables": [
+        "v"
+       ]
+      }
+     }
+    ]
+   },
+   "label": "",
+   "markerEnd": "arrowclosed",
+   "style": {
+    "strokeWidth": 5
+   },
+   "sourceX": -190.21099708489885,
+   "sourceY": -63.48352033773001,
+   "targetX": 185.08341001399975,
+   "targetY": -318.1154630490783
+  }
+ ],
+ "mathLibrary": {
+  "math_1lw5umsq5oc": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<model xmlns=\"http://www.cellml.org/cellml/2.0#\" name=\"PhLynxComponent\">\n  <component name=\"sink\">\n    <variable name=\"t\" units=\"second\" interface=\"public\"/>\n    <variable name=\"v\" units=\"mM\" interface=\"public\"/>\n    <variable name=\"z\" units=\"mM\" initial_value=\"z_init\" interface=\"public\"/>\n    <variable name=\"z_init\" units=\"mM\"/>\n    <variable name=\"k\" units=\"per_second\"/>\n    <math xmlns=\"http://www.w3.org/1998/Math/MathML\">\n      <apply>\n        <eq/>\n        <apply>\n          <diff/>\n          <bvar>\n            <ci>t</ci>\n          </bvar>\n          <ci>z</ci>\n        </apply>\n        <apply>\n          <times/>\n          <ci>k</ci>\n          <apply>\n            <minus/>\n            <ci>v</ci>\n            <ci>z</ci>\n          </apply>\n        </apply>\n      </apply>\n    </math>\n  </component>\n</model>\n",
+  "math_203lobavxal": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<model xmlns=\"http://www.cellml.org/cellml/2.0#\" name=\"PhLynxComponent\">\n  <component name=\"source\">\n    <variable name=\"t\" units=\"second\" interface=\"public\"/>\n    <variable name=\"x\" units=\"mM\" initial_value=\"x_init\" interface=\"public\"/>\n    <variable name=\"x_init\" units=\"mM\"/>\n    <variable name=\"k\" units=\"per_second\"/>\n    <math xmlns=\"http://www.w3.org/1998/Math/MathML\">\n      <apply>\n        <eq/>\n        <apply>\n          <diff/>\n          <bvar>\n            <ci>t</ci>\n          </bvar>\n          <ci>x</ci>\n        </apply>\n        <apply>\n          <times/>\n          <apply>\n            <minus/>\n            <ci>k</ci>\n          </apply>\n          <ci>x</ci>\n        </apply>\n      </apply>\n    </math>\n  </component>\n</model>\n",
+  "math_21b7acd8qkn": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<model xmlns=\"http://www.cellml.org/cellml/2.0#\" name=\"PhLynxComponent\">\n  <component name=\"relay\">\n    <variable name=\"t\" units=\"second\" interface=\"public\"/>\n    <variable name=\"u_in\" units=\"mM\" interface=\"public\"/>\n    <variable name=\"y\" units=\"mM\" initial_value=\"y_init\" interface=\"public\"/>\n    <variable name=\"y_init\" units=\"mM\"/>\n    <variable name=\"T_relax\" units=\"second\"/>\n    <math xmlns=\"http://www.w3.org/1998/Math/MathML\">\n      <apply>\n        <eq/>\n        <apply>\n          <diff/>\n          <bvar>\n            <ci>t</ci>\n          </bvar>\n          <ci>y</ci>\n        </apply>\n        <apply>\n          <divide/>\n          <apply>\n            <minus/>\n            <ci>u_in</ci>\n            <ci>y</ci>\n          </apply>\n          <ci>T_relax</ci>\n        </apply>\n      </apply>\n    </math>\n  </component>\n</model>\n"
+ },
+ "globalParameters": [
+  [
+   "R_gas",
+   {
+    "value": "8.314",
+    "units": "J_per_mol_K",
+    "data_reference": null
+   }
+  ],
+  [
+   "T",
+   {
+    "value": 310,
+    "units": "kelvin",
+    "data_reference": "body temperature"
+   }
+  ],
+  [
+   "unset",
+   {
+    "value": "",
+    "units": null,
+    "data_reference": null
+   }
+  ]
+ ]
+}

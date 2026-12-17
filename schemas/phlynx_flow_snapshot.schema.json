@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/physiomelinks/physiome_schemas/schemas/phlynx_flow_snapshot.schema.json",
+  "title": "PhLynx flow snapshot (flow-snapshot.json in a PhLynx export)",
+  "description": "A PhLynx model diagram as PhLynx saves it in its exports (media type application/x.vnd.phlynx-flow+json): the module instances (nodeData), the connections between them (edges), the module maths they use (mathLibrary, mathSources) and the global parameters. PhLynx writes it and checks it on load (it warns, never refuses). nodeData and edges are Vue Flow's objects: the keys PhLynx relies on are pinned and the rest are left open (an edge carries Vue Flow's own keys, such as type, label, markerEnd, style and its end coordinates). The top level is open so a later 1.x may add a key.",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "nodeData",
+    "edges"
+  ],
+  "properties": {
+    "id": {
+      "const": "phlynx-flow-snapshot",
+      "description": "Names the file kind."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^1\\.\\d+\\.\\d+$",
+      "description": "PhLynx's project version (PHLYNX_PROJECT_VERSION) when the file was written. PhLynx loads every 1.x as written, with no migrator; a 2.x would be a new format."
+    },
+    "nodeData": {
+      "type": "array",
+      "description": "The module instances on the diagram.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "position",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The node's id, which an edge's source and target name."
+          },
+          "type": {
+            "type": "string",
+            "description": "The Vue Flow node type (instanceNode for a module instance)."
+          },
+          "position": {
+            "type": "object",
+            "required": [
+              "x",
+              "y"
+            ],
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              }
+            },
+            "description": "The node's place on the diagram."
+          },
+          "dimensions": {
+            "type": "object",
+            "description": "The node's size; left out when PhLynx has none."
+          },
+          "data": {
+            "type": "object",
+            "description": "The instance: its name, module, maths, variables, ports and handles. Open: PhLynx's own node state."
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "description": "The connections between nodes.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "source",
+          "target"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "description": "The id of the node the edge leaves."
+          },
+          "target": {
+            "type": "string",
+            "description": "The id of the node the edge enters."
+          },
+          "sourceHandle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "targetHandle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "description": "The edge's couplings (which ports and variables it joins). Open."
+          }
+        }
+      }
+    },
+    "mathLibrary": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "The CellML text of each module's maths, by content hash (a node's data.mathHash)."
+    },
+    "mathSources": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object"
+      },
+      "description": "Where maths that did not come from CellML came from, by content hash: each has format, document, documentUri, elements, generator and frameworkVersion (a CellDL diagram, for example). Absent when all the maths is CellML."
+    },
+    "globalParameters": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "prefixItems": [
+          {
+            "type": "string",
+            "description": "The parameter's name."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": [
+                  "string",
+                  "number",
+                  "null"
+                ],
+                "description": "As typed ('' when unset); an older file may hold a number."
+              },
+              "units": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "data_reference": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "description": "The parameter (libraryStore.setGlobalConstant). Open."
+          }
+        ]
+      },
+      "description": "The global parameters, as [name, {value, units, data_reference}] pairs."
+    }
+  }
+}
