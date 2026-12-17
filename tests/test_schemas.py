@@ -17,6 +17,7 @@ EXAMPLES = ROOT / 'examples'
 SUFFIXES = {'_modules_config.json': 'module_config',
             '_module_array.json': 'module_array',
             '_parameters.json': 'parameters',
+            '_obs_data.json': 'obs_data',
             '_user_inputs.json': 'user_inputs',
             '_cuflynx_study.json': 'cuflynx_study',
             '_step_result.json': 'step_result',
