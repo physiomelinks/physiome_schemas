@@ -10,10 +10,12 @@ definitions of their files live here, apart from any one tool or library.
 | [`schemas/module_config.schema.json`](schemas/module_config.schema.json) | `*_modules_config.json`: a module's components and supermodules, with their ports and variables |
 | [`schemas/module_array.schema.json`](schemas/module_array.schema.json) | `<prefix>_module_array.json`: a model's module instances and how they connect |
 | [`schemas/parameters.schema.json`](schemas/parameters.schema.json) | `<prefix>_parameters.json` (a model's values) and `parameterisations/<name>/<name>_parameters.json` (a module version's) |
+| [`schemas/obs_data.schema.json`](schemas/obs_data.schema.json) | `<name>_obs_data.json`: an experiment's protocol (protocol_info, with protocol_traces and protocol_shapes), the data a calibration is scored against, the outputs to predict and the numbers parameter derivations read |
 
 Used by [libcuflynx](https://github.com/physiomelinks/circulatory_autogen) (circulatory_autogen),
-[CUFLynx](https://github.com/physiomelinks/CUFLynx), [PhLynx](https://github.com/physiomelinks/phlynx)
-and [physiome-modules](https://github.com/physiomelinks/physiome-modules). Some descriptions name
+[CUFLynx](https://github.com/physiomelinks/CUFLynx), [PhLynx](https://github.com/physiomelinks/phlynx),
+[physiome-modules](https://github.com/physiomelinks/physiome-modules)
+and [protocol-kit](https://github.com/physiomelinks/protocol-kit) (obs_data). Some descriptions name
 how libcuflynx treats a field (for example which older keys `cuflynx-upgrade` converts).
 
 ## Using a version
@@ -54,10 +56,10 @@ pytest tests
 
 `tests/test_schemas.py` checks that every schema is a valid draft 2020-12 schema, that every
 file in `examples/valid` passes its schema and every file in `examples/invalid` fails it. An
-example's schema follows from its name: `*_modules_config.json`, `*_module_array.json` or
-`*_parameters.json`. The valid examples are files from physiome-modules (the
+example's schema follows from its name: `*_modules_config.json`, `*_module_array.json`,
+`*_parameters.json` or `*_obs_data.json`. The valid examples are files from physiome-modules (the
 `heart/vp_wCont_mitral` module config and default parameterisation, and the 3compartment
-system model's module array).
+system model's module array), and two of libcuflynx's obs_data files (`resources/`).
 
 ## Licence
 
