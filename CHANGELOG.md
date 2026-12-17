@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Minor: a module array connection may name the port types it couples. An entry of `inp_instances` or `out_instances` may be `{"name": ..., "port_types": [...]}` as well as a plain name; without `port_types` a connection couples every port type the two instances share, as before. Every existing file stays valid.
+
 Minor: obs_data's chained-emulator keys, from libcuflynx (physiomelinks/circulatory_autogen#744, by Rashmini). protocol_info gains `subexperiment_types` (a type label per sub-experiment), `emulator_ranges` (per type: the sim_times, pre_times, inputs and params_to_change ranges emulator training samples, a params_to_change range being a {min, max} or a shape range over a protocol_shapes entry's fields) and `emulator_types` (per type: `start_states`, and `end_states` "emulated" or "start"). Examples: one valid chained-emulator protocol, and two invalid ones (a range without max; an unknown end_states).
 
 Minor: an obs_data input item may be a series (`data_type: series`, a `value` list with `obs_dt`, or `t_path` and `value_path`), which a python derivation reads (libcuflynx #824; one valid and one invalid example).
