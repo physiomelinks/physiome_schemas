@@ -9,6 +9,12 @@
         2.0
       ]
     ],
+    "subexperiment_labels": [
+      [
+        "rest",
+        "stimulus"
+      ]
+    ],
     "params_to_change": {
       "heart/T": [
         [
