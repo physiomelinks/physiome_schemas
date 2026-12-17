@@ -1,0 +1,21 @@
+[
+  {
+    "name": "heart",
+    "module_type": "heart",
+    "module_subtype": "simple",
+    "inp_instances": [
+      {
+        "name": "venous_svc",
+        "port_types": [
+          "vessel_port"
+        ]
+      }
+    ],
+    "out_instances": [
+      {
+        "name": "aortic_root",
+        "port_types": []
+      }
+    ]
+  }
+]

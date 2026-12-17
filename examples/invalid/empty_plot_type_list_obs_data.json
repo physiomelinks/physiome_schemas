@@ -1,0 +1,35 @@
+{
+  "protocol_info": {
+    "pre_times": [
+      20.0
+    ],
+    "sim_times": [
+      [
+        2.0,
+        2.0
+      ]
+    ],
+    "params_to_change": {
+      "heart/T": [
+        [
+          0.8,
+          1.0
+        ]
+      ]
+    }
+  },
+  "data_items": [
+    {
+      "data_item_name": "mean aortic pressure",
+      "data_type": "constant",
+      "operation": "mean",
+      "operands": [
+        "aortic_root/u"
+      ],
+      "unit": "J_per_m3",
+      "value": 12000.0,
+      "std": 1000.0,
+      "plot_type": []
+    }
+  ]
+}
