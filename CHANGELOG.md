@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Patch: the obs_data schema's `unit` descriptions say when a data or prediction item may be in another unit than the model variable it reads, as libcuflynx converts it; `protocol_info`, `pre_times` and `sim_times` no longer name defaults in user_inputs.yaml, which libcuflynx #749 removed (descriptions only).
+
 ## 0.2.0 — 2026-12-17
 
 Minor: a module array connection may name the port types it couples. An entry of `inp_instances` or `out_instances` may be `{"name": ..., "port_types": [...]}` as well as a plain name; without `port_types` a connection couples every port type the two instances share, as before. Every existing file stays valid.
