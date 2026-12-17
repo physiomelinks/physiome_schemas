@@ -17,6 +17,7 @@ EXAMPLES = ROOT / 'examples'
 SUFFIXES = {'_modules_config.json': 'module_config',
             '_module_array.json': 'module_array',
             '_parameters.json': 'parameters',
+            '_obs_data.json': 'obs_data',
             '_phlynx_flow_snapshot.json': 'phlynx_flow_snapshot',
             '_phlynx_changes.json': 'phlynx_changes'}
 
