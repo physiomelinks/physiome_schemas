@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Minor: the calibration record schema (`<p>_calibration.json`, beside a parameter set `<p>_parameters.json`), moved from libcuflynx (`src/libcuflynx/schemas/calibration_record.schema.json`, physiomelinks/circulatory_autogen#1135). Its rules are unchanged; only its `$id` and title name this repository. Examples: physiome-modules' Lotka_Volterra `hudson_bay_lynx_hare` calibration summary and a calibration workflow's record, and two invalid ones (no date; an input hash that is not a sha256).
+
 ## 0.2.0 — 2026-12-17
 
 Minor: a module array connection may name the port types it couples. An entry of `inp_instances` or `out_instances` may be `{"name": ..., "port_types": [...]}` as well as a plain name; without `port_types` a connection couples every port type the two instances share, as before. Every existing file stays valid.
