@@ -11,6 +11,7 @@ definitions of their files live here, apart from any one tool or library.
 | [`schemas/module_array.schema.json`](schemas/module_array.schema.json) | `<prefix>_module_array.json`: a model's module instances and how they connect |
 | [`schemas/parameters.schema.json`](schemas/parameters.schema.json) | `<prefix>_parameters.json` (a model's values) and `parameterisations/<name>/<name>_parameters.json` (a module version's) |
 | [`schemas/obs_data.schema.json`](schemas/obs_data.schema.json) | `<name>_obs_data.json`: an experiment's protocol (protocol_info, with protocol_traces and protocol_shapes), the data a calibration is scored against, the outputs to predict and the numbers parameter derivations read |
+| [`schemas/calibration_record.schema.json`](schemas/calibration_record.schema.json) | `<p>_calibration.json` beside a parameter set `<p>_parameters.json`: how the set was made (a calibration workflow's date, libcuflynx version and input hashes, or a calibration summary: method, cost, fitted values and scores) |
 
 Used by [libcuflynx](https://github.com/physiomelinks/circulatory_autogen) (circulatory_autogen),
 [CUFLynx](https://github.com/physiomelinks/CUFLynx), [PhLynx](https://github.com/physiomelinks/phlynx),
@@ -57,9 +58,10 @@ pytest tests
 `tests/test_schemas.py` checks that every schema is a valid draft 2020-12 schema, that every
 file in `examples/valid` passes its schema and every file in `examples/invalid` fails it. An
 example's schema follows from its name: `*_modules_config.json`, `*_module_array.json`,
-`*_parameters.json` or `*_obs_data.json`. The valid examples are files from physiome-modules (the
-`heart/vp_wCont_mitral` module config and default parameterisation, and the 3compartment
-system model's module array), and two of libcuflynx's obs_data files (`resources/`).
+`*_parameters.json`, `*_obs_data.json` or `*_calibration.json`. The valid examples are files from
+physiome-modules (the `heart/vp_wCont_mitral` module config and default parameterisation, the
+3compartment system model's module array, and the Lotka_Volterra `hudson_bay_lynx_hare`
+calibration record), and two of libcuflynx's obs_data files (`resources/`).
 
 ## Licence
 
